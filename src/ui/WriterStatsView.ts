@@ -20,29 +20,13 @@ import {
 } from "../utils/DateService";
 
 import type {
-    MonthlyWritingSummary
-} from "../core/MonthlyStatsService";
-
-import type {
     FileRankingService,
     FileRankingSort
 } from "../core/FileRankingService";
 
-import {
-    renderFileRankingSection
-} from "./FileRankingSection";
-
-import {
-    renderFolderStatsSection
-} from "./FolderStatsSection";
-
 import type {
     FileWritingDetailService
 } from "../core/FileWritingDetailService";
-
-import {
-    FileWritingDetailModal
-} from "./FileWritingDetailModal";
 
 import {
     renderAnnualHeatmapSection,
@@ -57,9 +41,7 @@ import type {
     WritingTimeAnalysisService
 } from "../core/WritingTimeAnalysisService";
 
-import {
-    renderWritingTimeSection
-} from "./WritingTimeSection";
+import { renderMonthlySupplementaryContent } from "./MonthlySupplementarySection";
 
 import {
     formatDate,
@@ -288,16 +270,28 @@ export class WriterStatsView
                     },
 
                     onSupplementaryContent: (host, summary, isCurrent) => {
-                        this.renderMonthlyWritingTime(
+                        renderMonthlySupplementaryContent(
                             host,
                             summary,
-                            isCurrent
-                        );
-
-                        this.renderMonthlyFileRanking(
-                            host,
-                            summary,
-                            isCurrent
+                            isCurrent,
+                            {
+                                app: this.app,
+                                writingTimeAnalysisService: this.writingTimeAnalysisService,
+                                fileRankingService: this.fileRankingService,
+                                fileWritingDetailService: this.fileWritingDetailService,
+                                folderPath: this.folderStatsPath,
+                                folderSort: this.folderStatsSort,
+                                rankingSort: this.fileRankingSort,
+                                onFolderPathChange: path => {
+                                    this.folderStatsPath = path;
+                                },
+                                onFolderSortChange: sort => {
+                                    this.folderStatsSort = sort;
+                                },
+                                onRankingSortChange: sort => {
+                                    this.fileRankingSort = sort;
+                                }
+                            }
                         );
                     }
                 }
@@ -463,189 +457,6 @@ export class WriterStatsView
      * Metric Card
      * ========================================
      */
-
-    /**
-    * 加载月度文件排行榜。
-    *
-    * 月度主统计已经渲染完成，
-    * 排行榜失败不影响月度汇总。
-    *
-    * monthlyRequestVersion 负责防止
-    * 旧月份的结果覆盖新界面。
-    */
-
-    private renderMonthlyWritingTime(
-        container: HTMLElement,
-        summary: MonthlyWritingSummary,
-        isCurrent: () => boolean
-    ): void {
-        const host = container.createDiv({
-            cls:
-                "writer-stats-dashboard__writing-time-host",
-            text: "正在加载写作时间分析...."
-        });
-
-        void this.writingTimeAnalysisService
-            .getSummary(
-                summary.startDate,
-                summary.endDate
-            )
-            .then(result => {
-                if (
-                    !isCurrent() ||
-                    !host.isConnected
-                ) {
-                    return;
-                }
-
-                host.empty();
-
-                renderWritingTimeSection(
-                    host,
-                    result
-                );
-            })
-            .catch(error => {
-                if (
-                    !isCurrent() ||
-                    !host.isConnected
-                ) {
-                    return;
-                }
-
-                console.error(
-                    "[Writer Stats] 写作时间分析加载失败",
-                    error
-                );
-
-                host.setText(
-                    "写作时间分析加载失败，请切换月份重试"
-                );
-            });
-    }
-
-    private renderMonthlyFileRanking(
-        container: HTMLElement,
-        summary: MonthlyWritingSummary,
-        isCurrent: () => boolean
-    ): void {
-        const host = container.createDiv({
-            cls:
-                "writer-stats-dashboard__ranking-host"
-        });
-
-        host.createDiv({
-            cls:
-                "writer-stats-dashboard__history-loading",
-            text: "正在加载文件夹统计文件排行榜"
-        });
-
-        // 两个模块共用一次排行榜查询，避免重复读取历史活动
-
-        void this.fileRankingService.getRanking(
-            summary.startDate,
-            summary.endDate
-        ).then(ranking => {
-            if (
-                !isCurrent() ||
-                !host.isConnected
-            ) {
-                return;
-            }
-
-            host.empty();
-
-            // 文件夹统计容器
-
-            const folderHost = host.createDiv({
-                cls:
-                    "writer-stats-dashboard__folders-host"
-            });
-
-            // 原有文件排行榜容器
-
-            const rankingHost = host.createDiv({
-                cls:
-                    "writer-stats-dashboard__files-host"
-            });
-
-            // 文件夹导航、排序时只重新渲染，文件夹组件，不再次读取 Repository
-
-            const drawFolders = (): void => {
-                if (!folderHost.isConnected) {
-                    return;
-                }
-
-                folderHost.empty();
-
-                renderFolderStatsSection(
-                    folderHost,
-                    ranking,
-                    this.folderStatsPath,
-                    this.folderStatsSort,
-
-                    path => {
-                        this.folderStatsPath = path;
-                        drawFolders();
-                    },
-
-                    sort => {
-                        this.folderStatsSort = sort;
-                        drawFolders();
-                    }
-                );
-            };
-
-            // 首次显示文件夹统计
-
-            drawFolders();
-
-            // 保留原有文件写作排行榜
-
-            renderFileRankingSection(
-                rankingHost,
-                this.app,
-                ranking,
-                this.fileRankingSort,
-
-                sort => {
-                    this.fileRankingSort = sort;
-                },
-
-                filePath => {
-                    new FileWritingDetailModal(
-                        this.app,
-                        this.fileWritingDetailService,
-                        filePath,
-                        ranking.startDate,
-                        ranking.endDate
-                    ).open();
-                }
-            );
-        }).catch(error => {
-            if (
-                !isCurrent() ||
-                !host.isConnected
-            ) {
-                return;
-            }
-
-            console.error(
-                "[Writer Stats] 文件夹/排行榜加载失败",
-                error
-            );
-
-            host.empty();
-
-            host.createDiv({
-                cls:
-                    "writer-stats-dashboard__history-error",
-                text:
-                    "文件夹统计与文件排行榜加载失败。" +
-                    "请切换月份重试"
-            });
-        });
-    }
 
     private createMetricCard(
         container: HTMLElement,
