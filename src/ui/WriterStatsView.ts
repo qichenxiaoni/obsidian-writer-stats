@@ -11,10 +11,6 @@ import type {
     DailyHistoryService
 } from "../core/DailyHistoryService";
 
-import type {
-    DailyOverview
-} from "../domain/DailyOverview";
-
 import {
     getLocalDateKey
 } from "../utils/DateService";
@@ -44,9 +40,8 @@ import type {
 import { renderMonthlySupplementaryContent } from "./MonthlySupplementarySection";
 
 import {
-    formatDate,
-    formatSigned
-} from "./StatsPresentation";
+    renderDashboardOverview
+} from "./DashboardOverviewSection";
 
 import {
     renderMonthlyStatsSection,
@@ -218,14 +213,10 @@ export class WriterStatsView
 
             container.empty();
 
-            this.renderHeader(
-                container,
-                date
-            );
-
             // 
-            const content = this.renderOverview(
+            const content = renderDashboardOverview(
                 container,
+                date,
                 overview
             );
 
@@ -318,278 +309,4 @@ export class WriterStatsView
             });
         }
     }
-
-
-    /*
-     * ========================================
-     * Header
-     * ========================================
-     */
-
-    private renderHeader(
-        container: HTMLElement,
-        date: string
-    ): void {
-        const header =
-            container.createDiv({
-                cls:
-                    "writer-stats-dashboard__header"
-            });
-
-
-        const titleGroup =
-            header.createDiv({
-                cls:
-                    "writer-stats-dashboard__title-group"
-            });
-
-
-        titleGroup.createEl(
-            "h1",
-            {
-                cls:
-                    "writer-stats-dashboard__title",
-
-                text:
-                    "Writer Stats"
-            }
-        );
-
-
-        titleGroup.createDiv({
-            cls:
-                "writer-stats-dashboard__subtitle",
-
-            text:
-                `${formatDate(date)} · 写作数据概览`
-        });
-    }
-
-
-    /*
-     * ========================================
-     * Overview
-     * ========================================
-     */
-
-    private renderOverview(
-        container: HTMLElement,
-        overview: DailyOverview
-    ): HTMLElement {
-        const content =
-            container.createDiv({
-                cls:
-                    "writer-stats-dashboard__content"
-            });
-
-        // Today
-        const todaySection =
-            content.createDiv({
-                cls:
-                    "writer-stats-dashboard__section"
-            });
-
-        todaySection.createEl(
-            "h2",
-            {
-                cls:
-                    "writer-stats-dashboard__section-title",
-                text: "今天"
-            }
-        );
-
-        const metricGrid =
-            todaySection.createDiv({
-                cls:
-                    "writer-stats-dashboard__metrics"
-            });
-
-        // 今日新增
-        this.createMetricCard(
-            metricGrid,
-            "新增",
-            `+${overview.summary.added.total}`,
-            "今天写入的内容"
-        );
-
-        // 今日删除
-        this.createMetricCard(
-            metricGrid,
-            "删除",
-            overview.summary.deleted.total > 0
-                ? `-${overview.summary.deleted.total}`
-                : "0",
-            "今天删除的内容"
-        );
-
-        // 今日净增长
-        this.createMetricCard(
-            metricGrid,
-            "净增长",
-            formatSigned(
-                overview.summary.net.total
-            ),
-            "新增减去删除"
-        );
-
-        // 今日活跃文件
-        this.createMetricCard(
-            metricGrid,
-            "活跃文件",
-            String(
-                overview.summary.activeFiles
-            ),
-            "今天有写作活动的文件"
-        );
-
-        // Goal
-
-        this.renderGoalCard(
-            todaySection,
-            overview
-        );
-
-        return content;
-    }
-
-    /*
-     * ========================================
-     * Metric Card
-     * ========================================
-     */
-
-    private createMetricCard(
-        container: HTMLElement,
-        label: string,
-        value: string,
-        description: string
-    ): void {
-        const card =
-            container.createDiv({
-                cls:
-                    "writer-stats-dashboard__metric"
-            });
-
-
-        card.createDiv({
-            cls:
-                "writer-stats-dashboard__metric-label",
-
-            text:
-                label
-        });
-
-
-        card.createDiv({
-            cls:
-                "writer-stats-dashboard__metric-value",
-
-            text:
-                value
-        });
-
-
-        card.createDiv({
-            cls:
-                "writer-stats-dashboard__metric-description",
-
-            text:
-                description
-        });
-    }
-
-
-    /*
-     * ========================================
-     * Goal
-     * ========================================
-     */
-
-    private renderGoalCard(
-        container: HTMLElement,
-        overview: DailyOverview
-    ): void {
-        const {
-            goal
-        } =
-            overview;
-
-
-        const card =
-            container.createDiv({
-                cls:
-                    "writer-stats-dashboard__goal"
-            });
-
-
-        const header =
-            card.createDiv({
-                cls:
-                    "writer-stats-dashboard__goal-header"
-            });
-
-
-        const title =
-            header.createDiv();
-
-
-        title.createDiv({
-            cls:
-                "writer-stats-dashboard__goal-title",
-
-            text:
-                "今日目标"
-        });
-
-
-        title.createDiv({
-            cls:
-                "writer-stats-dashboard__goal-count",
-
-            text:
-                `${goal.current} / ${goal.goal}`
-        });
-
-
-        header.createDiv({
-            cls:
-                "writer-stats-dashboard__goal-percentage",
-
-            text:
-                `${goal.percentage}%`
-        });
-
-
-        const track =
-            card.createDiv({
-                cls:
-                    "writer-stats-dashboard__goal-track"
-            });
-
-
-        const bar =
-            track.createDiv({
-                cls:
-                    "writer-stats-dashboard__goal-bar"
-            });
-
-
-        bar.style.width =
-            `${Math.min(
-                goal.percentage,
-                100
-            )}%`;
-
-
-        card.createDiv({
-            cls:
-                "writer-stats-dashboard__goal-footer",
-
-            text:
-                goal.completed
-                    ? `今日目标已完成 · ${goal.percentage}%`
-                    : `还差 ${goal.remaining}`
-        });
-    }
-
 }
