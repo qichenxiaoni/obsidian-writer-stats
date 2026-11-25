@@ -1,19 +1,23 @@
 import { App, Modal, TFile } from "obsidian";
-import { renderYearHeatmapSection } from "./YearHeatmapSection";
 import type { DailyStatsService } from "../core/DailyStatsService";
 import type { DailyFileActivity } from "../domain/DailyFileActivity";
 import { getLocalDateKey } from "../utils/DateService";
 import type { DailyOverviewService } from "../core/DailyOverviewService";
 import type { GoalProgress } from "../domain/GoalProgress";
 import type { DailyHistoryService } from "../core/DailyHistoryService";
-import type { DailyHistorySummary } from "../domain/DailyHistorySummary";
 import {
     formatDate,
     formatSigned
 } from "./StatsPresentation";
-import { renderTrendChartSection } from "./TrendChartSection";
+import {
+    renderStatisticsModalHistorySection,
+    type StatisticsModalHistorySectionHandle
+} from "./StatisticsModalHistorySection";
 
 export class StatisticsModal extends Modal {
+    private historySection: StatisticsModalHistorySectionHandle | null = null;
+    private renderVersion = 0;
+
     constructor(
         app: App,
         private readonly statsService: DailyStatsService,
@@ -48,10 +52,15 @@ export class StatisticsModal extends Modal {
     }
 
     onClose(): void {
+        ++this.renderVersion;
+        this.historySection?.dispose();
+        this.historySection = null;
         this.contentEl.empty();
     }
 
     private async render(): Promise<void> {
+        const renderVersion = ++this.renderVersion;
+
         const activeFile =
             this.app.workspace.getActiveFile();
 
@@ -75,6 +84,8 @@ export class StatisticsModal extends Modal {
                 )
                 : Promise.resolve(undefined)
         ]);
+
+        if (renderVersion !== this.renderVersion) return;
 
         const {
             summary,
@@ -142,9 +153,19 @@ export class StatisticsModal extends Modal {
             goal
         );
 
-        await this.renderHistorySection(
-            contentEl
+        this.historySection?.dispose();
+
+        const historySection = renderStatisticsModalHistorySection(
+            contentEl,
+            this.date,
+            this.historyService
         );
+
+        this.historySection = historySection;
+
+        await historySection.ready;
+
+        if (renderVersion !== this.renderVersion) return;
 
 
         // =========================
@@ -458,341 +479,6 @@ export class StatisticsModal extends Modal {
             goal.completed
                 ? `今日目标已完成 · ${goal.percentage}%`
                 : `还差 ${goal.remaining}`
-        );
-    }
-
-    private async renderHistorySection(
-        container: HTMLElement
-    ): Promise<void> {
-        const section =
-            container.createDiv({
-                cls:
-                    "writer-stats-modal__history"
-            });
-
-        const header =
-            section.createDiv({
-                cls:
-                    "writer-stats-modal__history-header"
-            });
-
-        header.createEl(
-            "h3",
-            {
-                text: "历史摘要"
-            }
-        );
-
-        const rangeSelector =
-            header.createDiv({
-                cls:
-                    "writer-stats-modal__history-range"
-            });
-
-        const content =
-            section.createDiv({
-                cls:
-                    "writer-stats-modal__history-content"
-            });
-
-
-        const buttons =
-            new Map<
-                number,
-                HTMLButtonElement
-            >();
-
-
-        /*
-         * 统一负责按钮的视觉状态。
-         *
-         * 不把选中状态依赖在 :focus 上。
-         */
-        const setActiveRange =
-            (
-                activeDays: number
-            ): void => {
-                for (
-                    const [
-                        days,
-                        button
-                    ] of buttons
-                ) {
-                    const isActive =
-                        days === activeDays;
-
-                    button.classList.toggle(
-                        "is-active",
-                        isActive
-                    );
-
-                    button.setAttribute(
-                        "aria-pressed",
-                        String(isActive)
-                    );
-                }
-            };
-
-
-        const renderRange =
-            async (
-                days: number
-            ): Promise<void> => {
-                /*
-                 * 点击后立即更新按钮状态，
-                 * 不需要等数据查询完成。
-                 */
-                setActiveRange(
-                    days
-                );
-
-                content.empty();
-
-                content.createDiv({
-                    cls:
-                        "writer-stats-modal__history-loading",
-                    text:
-                        "正在统计…"
-                });
-
-                const summary =
-                    await this.historyService
-                        .getRecentSummary(
-                            this.date,
-                            days
-                        );
-
-                content.empty();
-
-                this.renderHistorySummary(
-                    content,
-                    summary
-                );
-            };
-
-
-        /*
-         * 7 天按钮
-         */
-        const sevenDaysButton =
-            rangeSelector.createEl(
-                "button",
-                {
-                    cls:
-                        "writer-stats-modal__history-range-button",
-                    text:
-                        "7 天"
-                }
-            );
-
-        sevenDaysButton.setAttribute(
-            "type",
-            "button"
-        );
-
-        buttons.set(
-            7,
-            sevenDaysButton
-        );
-
-        sevenDaysButton.addEventListener(
-            "click",
-            () => {
-                void renderRange(
-                    7
-                );
-            }
-        );
-
-
-        /*
-         * 30 天按钮
-         */
-        const thirtyDaysButton =
-            rangeSelector.createEl(
-                "button",
-                {
-                    cls:
-                        "writer-stats-modal__history-range-button",
-                    text:
-                        "30 天"
-                }
-            );
-
-        thirtyDaysButton.setAttribute(
-            "type",
-            "button"
-        );
-
-        buttons.set(
-            30,
-            thirtyDaysButton
-        );
-
-        thirtyDaysButton.addEventListener(
-            "click",
-            () => {
-                void renderRange(
-                    30
-                );
-            }
-        );
-
-
-        /*
-         * 默认状态必须明确设为 7 天。
-         *
-         * 这里同时完成：
-         *
-         * 1. 7 天按钮显示选中状态
-         * 2. aria-pressed = true
-         * 3. 查询最近 7 天数据
-         */
-        await renderRange(
-            7
-        );
-
-        await this.renderYearHeatmap(
-            section
-        );
-    }
-
-    private renderHistorySummary(
-        container: HTMLElement,
-        summary: DailyHistorySummary
-    ): void {
-        container.createDiv({
-            cls:
-                "writer-stats-modal__history-dates",
-
-            text:
-                `${summary.startDate} ~ ${summary.endDate}`
-        });
-
-        const grid =
-            container.createDiv({
-                cls:
-                    "writer-stats-modal__history-grid"
-            });
-
-        this.createHistoryMetric(
-            grid,
-            "新增",
-            formatSigned(
-                summary.added
-            )
-        );
-
-        this.createHistoryMetric(
-            grid,
-            "删除",
-            String(
-                summary.deleted
-            )
-        );
-
-        this.createHistoryMetric(
-            grid,
-            "净增长",
-            formatSigned(
-                summary.net
-            )
-        );
-
-        this.createHistoryMetric(
-            grid,
-            "活跃天数",
-            `${summary.activeDays} / ${summary.totalDays}`
-        );
-
-        this.createHistoryMetric(
-            grid,
-            "连续写作",
-            `${summary.writingStreak} 天`
-        );
-
-        this.createHistoryMetric(
-            grid,
-            "最长连续",
-            `${summary.longesWritingStreak} 天`
-        );
-
-        renderTrendChartSection(container,summary,{
-            variant: "modal"
-        });
-
-        const bestDay =
-            container.createDiv({
-                cls:
-                    "writer-stats-modal__best-day"
-            });
-
-        bestDay.createDiv({
-            cls:
-                "writer-stats-modal__best-day-label",
-            text:
-                "最佳写作日"
-        });
-
-        if (
-            summary.bestWritingDay
-        ) {
-            bestDay.createDiv({
-                cls:
-                    "writer-stats-modal__best-day-value",
-
-                text:
-                    `${summary.bestWritingDay.date} · +${summary.bestWritingDay.added}`
-            });
-        } else {
-            bestDay.createDiv({
-                cls:
-                    "writer-stats-modal__best-day-value is-empty",
-
-                text:
-                    "暂无写作记录"
-            });
-        }
-    }
-
-    private createHistoryMetric(
-        container: HTMLElement,
-        label: string,
-        value: string
-    ): void {
-        const metric =
-            container.createDiv({
-                cls:
-                    "writer-stats-modal__history-metric"
-            });
-
-        metric.createDiv({
-            cls:
-                "writer-stats-modal__history-metric-label",
-            text: label
-        });
-
-        metric.createDiv({
-            cls:
-                "writer-stats-modal__histroy-metric-value",
-
-            text: value
-        });
-    }
-
-    private async renderYearHeatmap(
-        container: HTMLElement
-    ): Promise<void> {
-        const summary = 
-            await this.historyService.getRecentSummary(
-                this.date,
-                365
-            );
-
-        renderYearHeatmapSection(
-            container,
-            summary,
-            "最近一年"
         );
     }
 }
