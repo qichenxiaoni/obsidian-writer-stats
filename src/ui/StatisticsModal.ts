@@ -3,12 +3,8 @@ import type { DailyStatsService } from "../core/DailyStatsService";
 import { renderStatisticsModalFilesSection } from "./StatisticsModalFilesSection";
 import { getLocalDateKey } from "../utils/DateService";
 import type { DailyOverviewService } from "../core/DailyOverviewService";
-import type { GoalProgress } from "../domain/GoalProgress";
+import { renderStatisticsModalOverviewSection } from "./StatisticsModalOverviewSection";
 import type { DailyHistoryService } from "../core/DailyHistoryService";
-import {
-    formatDate,
-    formatSigned
-} from "./StatsPresentation";
 import {
     renderStatisticsModalHistorySection,
     type StatisticsModalHistorySectionHandle
@@ -87,71 +83,11 @@ export class StatisticsModal extends Modal {
 
         if (renderVersion !== this.renderVersion) return;
 
-        const {
-            summary,
-            goal
-        } = overview;
-
-        const {
-            contentEl
-        } = this;
+        const { contentEl } = this;
 
         contentEl.empty();
 
-        // 日期
-        contentEl.createDiv({
-            cls:
-                "writer-stats-modal__date",
-
-            text:
-                formatDate(this.date)
-        });
-
-
-        // =========================
-        // 今日摘要
-        // =========================
-
-        const summaryGrid =
-            contentEl.createDiv({
-                cls:
-                    "writer-stats-modal__summary"
-            });
-
-        this.createMetric(
-            summaryGrid,
-            "新增",
-            `+${summary.added.total}`
-        );
-
-        this.createMetric(
-            summaryGrid,
-            "删除",
-            summary.deleted.total > 0
-                ? `-${summary.deleted.total}`
-                : "0"
-        );
-
-        this.createMetric(
-            summaryGrid,
-            "净增长",
-            formatSigned(
-                summary.net.total
-            )
-        );
-
-        this.createMetric(
-            summaryGrid,
-            "活跃文件",
-            String(
-                summary.activeFiles
-            )
-        );
-
-        this.createGoalSection(
-            contentEl,
-            goal
-        );
+        renderStatisticsModalOverviewSection(contentEl, this.date,overview);
 
         this.historySection?.dispose();
 
@@ -181,29 +117,6 @@ export class StatisticsModal extends Modal {
         });
     }
 
-    private createMetric(
-        container: HTMLElement,
-        label: string,
-        value: string
-    ): void {
-        const card =
-            container.createDiv({
-                cls: "writer-stats-modal__mertic"
-            });
-
-        // 先显示指标名称
-        card.createDiv({
-            cls: "writer-stats-modal__metric-label",
-            text: label
-        });
-
-        // 再显示指标数值
-        card.createDiv({
-            cls: "writer-stats-modal__metric-value",
-            text: value
-        });
-    }
-
     private async openFile(
         file: TFile
     ): Promise<void> {
@@ -212,82 +125,5 @@ export class StatisticsModal extends Modal {
             .openFile(file)
 
         this.close();
-    }
-
-    private createGoalSection(
-        container: HTMLElement,
-        goal: GoalProgress
-    ): void {
-        const section =
-            container.createDiv({
-                cls:
-                    "writer-stats-modal__goal"
-            });
-
-        const header =
-            section.createDiv({
-                cls:
-                    "writer-stats-modal__goal-header"
-            });
-
-        header.createSpan({
-            cls:
-                "writer-stats-modal__goal-title",
-            text:
-                "今日目标"
-        });
-
-        header.createSpan({
-            cls:
-                "writer-stats-modal__goal-percentage",
-            text:
-                `${goal.percentage}%`
-        });
-
-        const numbers =
-            section.createDiv({
-                cls:
-                    "writer-stats-modal__goal-numbers"
-            });
-
-        numbers.createSpan({
-            text:
-                `${goal.current} / ${goal.goal}`
-        });
-
-        // 进度条
-        const track =
-            section.createDiv({
-                cls:
-                    "writer-stats-modal__goal-track"
-            });
-
-        const bar =
-            track.createDiv({
-                cls:
-                    "writer-stats-modal__goal-bar"
-            });
-
-        // 视觉宽度最高100%，但 percentage 本身就可以继续超过100
-        const visualPercentage =
-            Math.min(
-                goal.percentage,
-                100
-            );
-
-        bar.style.width =
-            `${visualPercentage}%`;
-
-        const footer =
-            section.createDiv({
-                cls:
-                    "writer-stats-modal__goal-footer"
-            });
-
-        footer.setText(
-            goal.completed
-                ? `今日目标已完成 · ${goal.percentage}%`
-                : `还差 ${goal.remaining}`
-        );
     }
 }

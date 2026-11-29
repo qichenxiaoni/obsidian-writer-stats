@@ -1179,6 +1179,11 @@
 
 /* Today metrics */
 
+.writer-stats-dashboard__section-title
++ .writer-stats-dashboard__metrics {
+  margin-top: 16px;
+}
+
 .writer-stats-dashboard__metrics {
   display: grid;
 
