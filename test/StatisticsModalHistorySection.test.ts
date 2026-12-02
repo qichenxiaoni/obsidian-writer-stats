@@ -326,11 +326,126 @@ describe("StatisticsModalHistorySection", () => {
             await Promise.resolve();
             await Promise.resolve();
             
-            expect(root.findByText("历史数据加载失败，请重试")).toBeDefined();
+            expect(root.findByText("历史数据加载失败，请重试")?.classes.has(
+                "writer-stats-modal__history-error"
+            )).toBe(true);
 
             expect(root.findByText("历史摘要")).toBeDefined();
 
             expect(errorSpy).toHaveBeenCalledTimes(1);
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
+
+    test("首次历史摘要失败时仍加载年度热力图，切换后可以恢复", async () => {
+        const root = new FakeElement();
+        const data = summary("2026-11-17", "2026-11-23");
+        const getRecentSummary = jest.fn()
+            .mockRejectedValueOnce(new Error("range failed"))
+            .mockResolvedValue(data);
+        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        try {
+            const handle = renderStatisticsModalHistorySection(
+                root as unknown as HTMLElement,
+                "2026-11-23",
+                service(getRecentSummary)
+            );
+
+            await handle.ready;
+
+            expect(root.findByClass("writer-stats-modal__history-error")?.text).toBe("历史数据加载失败，请重试");
+            expect(renderYearHeatmapSection).toHaveBeenCalledTimes(1);
+
+            root.findByText("30 天")?.listeners.click();
+
+            await Promise.resolve();
+
+            expect(root.findByClass("writer-stats-modal__history-error")).toBeUndefined();
+            expect(root.findByText("2026-11-17 ~ 2026-11-23")).toBeDefined();
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
+
+    test("年度热力图失败不清空已经渲染的历史摘要", async () => {
+        const root = new FakeElement();
+        const getRecentSummary = jest.fn()
+            .mockResolvedValueOnce(summary("2026-11-17", "2026-11-23"))
+            .mockRejectedValueOnce(new Error("year failed"));
+        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        try {
+            const handle = renderStatisticsModalHistorySection(
+                root as unknown as HTMLElement,
+                "2026-11-23",
+                service(getRecentSummary)
+            );
+
+            await handle.ready;
+
+            expect(root.findByClass("writer-stats-modal__history-error")?.text).toBe("年度热力图加载失败");
+            expect(root.findByText("2026-11-17 ~ 2026-11-23")).toBeDefined();
+            expect(renderTrendChartSection).toHaveBeenCalledTimes(1);
+            expect(renderYearHeatmapSection).not.toHaveBeenCalled();
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
+
+    test("过期或已销毁的历史请求失败不会覆盖有效摘要", async () => {
+        const root = new FakeElement();
+        const data = summary("2026-11-17", "2026-11-23");
+
+        let rejectOld!: (reason: unknown) => void;
+        let rejectDisposed!: (reason: unknown) => void;
+
+        const old = new Promise<DailyHistorySummary>(
+            (_, reject) => { rejectOld = reject; }
+        );
+        const disposed = new Promise<DailyHistorySummary>(
+            (_, reject) => { rejectDisposed = reject; }
+        );
+        const getRecentSummary = jest.fn()
+            .mockResolvedValueOnce(data)
+            .mockResolvedValueOnce(data)
+            .mockReturnValueOnce(old)
+            .mockResolvedValueOnce(data)
+            .mockReturnValueOnce(disposed);
+        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        try {
+            const handle = renderStatisticsModalHistorySection(
+                root as unknown as HTMLElement,
+                "2026-11-23",
+                service(getRecentSummary)
+            );
+
+            await handle.ready;
+
+            root.findByText("30 天")?.listeners.click();
+            root.findByText("7 天")?.listeners.click();
+
+            await Promise.resolve();
+
+            rejectOld(new Error("stale range"));
+
+            await Promise.resolve();
+
+            expect(root.findByText("2026-11-17 ~ 2026-11-23")).toBeDefined();
+            expect(root.findByClass("writer-stats-modal__history-error")).toBeUndefined();
+            
+            root.findByText("30 天")?.listeners.click();
+
+            handle.dispose();
+
+            rejectDisposed(new Error("disposed range"));
+
+            await Promise.resolve();
+
+            expect(root.findByClass("writer-stats-modal__history-error")).toBeUndefined();
+            expect(errorSpy).not.toHaveBeenCalled();
         } finally {
             errorSpy.mockRestore();
         }

@@ -1,4 +1,4 @@
-import { App, Modal, TFile } from "obsidian";
+import { App, Modal, Notice, TFile } from "obsidian";
 import type { DailyStatsService } from "../core/DailyStatsService";
 import { renderStatisticsModalFilesSection } from "./StatisticsModalFilesSection";
 import { getLocalDateKey } from "../utils/DateService";
@@ -25,14 +25,20 @@ export class StatisticsModal extends Modal {
     }
 
     onOpen(): void {
-        this.titleEl.setText("今日写作");
+        const renderVersion = ++this.renderVersion;
 
+        this.disposeHistorySection();
+        this.contentEl.empty();
+        this.titleEl.setText("今日写作");
         this.containerEl.addClass(
             "writer-stats-modal"
         );
 
-        void this.render()
+        void this.render(renderVersion)
             .catch(error => {
+                if (renderVersion !== this.renderVersion) return;
+
+                this.disposeHistorySection();
                 console.error(
                     "[Writer Stats] Failed to render statistics modal",
                     error
@@ -49,14 +55,16 @@ export class StatisticsModal extends Modal {
 
     onClose(): void {
         ++this.renderVersion;
-        this.historySection?.dispose();
-        this.historySection = null;
+        this.disposeHistorySection();
         this.contentEl.empty();
     }
 
-    private async render(): Promise<void> {
-        const renderVersion = ++this.renderVersion;
+    private disposeHistorySection(): void {
+        this.historySection?.dispose();
+        this.historySection = null;
+    }
 
+    private async render(renderVersion: number): Promise<void> {
         const activeFile =
             this.app.workspace.getActiveFile();
 
@@ -85,11 +93,7 @@ export class StatisticsModal extends Modal {
 
         const { contentEl } = this;
 
-        contentEl.empty();
-
         renderStatisticsModalOverviewSection(contentEl, this.date,overview);
-
-        this.historySection?.dispose();
 
         const historySection = renderStatisticsModalHistorySection(
             contentEl,
@@ -111,19 +115,32 @@ export class StatisticsModal extends Modal {
                 const file = this.app.vault.getAbstractFileByPath(filePath);
 
                 return file instanceof TFile
-                    ? () => { void this.openFile(file); }
+                    ? () => { void this.openFile(file, renderVersion); }
                     : undefined;
             }
         });
     }
 
     private async openFile(
-        file: TFile
+        file: TFile,
+        renderVersion: number
     ): Promise<void> {
-        await this.app.workspace
-            .getLeaf(false)
-            .openFile(file)
+        if (renderVersion !== this.renderVersion) return;
 
-        this.close();
+        try {
+            await this.app.workspace.getLeaf(false).openFile(file);
+        } catch (error) {
+            if (renderVersion !== this.renderVersion) return;
+
+            console.error("[Writer Stats] Failed to open file", error);
+            
+            new Notice("打开笔记失败，请重试");
+
+            return;
+        }
+
+        if (renderVersion === this.renderVersion) {
+            this.close();
+        }
     }
 }

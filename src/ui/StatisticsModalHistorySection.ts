@@ -87,7 +87,7 @@ export function renderStatisticsModalHistorySection(
             content.empty();
 
             content.createDiv({
-                cls: "writer-stats-modal__hitsory-error",
+                cls: "writer-stats-modal__history-error",
                 text: "历史数据加载失败，请重试"
             });
         }

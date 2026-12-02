@@ -513,7 +513,8 @@
 
 /* Loading */
 
-.writer-stats-modal__history-loading {
+.writer-stats-modal__history-loading,
+.writer-stats-modal__history-error {
   padding: 16px 0;
   color: var(--text-muted);
 }
