@@ -23,6 +23,7 @@ export function renderStatisticsModalHistorySection(
 ): StatisticsModalHistorySectionHandle {
     let disposed = false;
     let requestVersion = 0;
+    let hasSummary = false;
 
     const section = container.createDiv({
         cls: "writer-stats-modal__history"
@@ -47,13 +48,18 @@ export function renderStatisticsModalHistorySection(
     const buttons = new Map<HistoryRange, HTMLButtonElement>();
 
     const setActiveRange = (activeDays: HistoryRange): void => {
-        for(const [days, button] of buttons) {
+        for (const [days, button] of buttons) {
             const active = days === activeDays;
 
-            button.classList.toggle("is-active",active);
-            button.setAttribute("aria-pressed",String(active));
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
         }
     };
+
+    const setLoading = (loading: boolean): void => {
+        content.setAttribute("aria-busy", String(loading));
+        content.classList.toggle("is-refreshing", loading && hasSummary);
+    }
 
     const renderRange = async (days: HistoryRange): Promise<void> => {
         if (disposed) return;
@@ -62,12 +68,16 @@ export function renderStatisticsModalHistorySection(
 
         const version = ++requestVersion;
 
-        content.empty();
+        setLoading(true);
 
-        content.createDiv({
-            cls: "writer-stats-modal__history-loading",
-            text: "正在统计...."
-        });
+        if (!hasSummary) {
+            content.empty();
+
+            content.createDiv({
+                cls: "writer-stats-modal__history-loading",
+                text: "正在统计...."
+            });
+        }
 
         try {
             const summary = await historyService.getRecentSummary(date, days);
@@ -75,7 +85,8 @@ export function renderStatisticsModalHistorySection(
             if (disposed || version !== requestVersion) return;
 
             content.empty();
-            renderHistorySummary(content,summary);
+            renderHistorySummary(content, summary);
+            hasSummary = true;
         } catch (error) {
             if (disposed || version !== requestVersion) return;
 
@@ -84,12 +95,17 @@ export function renderStatisticsModalHistorySection(
                 error
             );
 
+            hasSummary = false;
             content.empty();
 
             content.createDiv({
                 cls: "writer-stats-modal__history-error",
                 text: "历史数据加载失败，请重试"
             });
+        } finally {
+            if (!disposed && version === requestVersion) {
+                setLoading(false);
+            }
         }
     };
 
@@ -99,8 +115,8 @@ export function renderStatisticsModalHistorySection(
             text: `${days} 天`
         });
 
-        button.setAttribute("type","button");
-        buttons.set(days,button);
+        button.setAttribute("type", "button");
+        buttons.set(days, button);
         button.addEventListener("click", () => {
             void renderRange(days);
         });
@@ -115,7 +131,7 @@ export function renderStatisticsModalHistorySection(
         if (disposed) return;
 
         try {
-            const yearlySummary = await historyService.getRecentSummary(date,365);
+            const yearlySummary = await historyService.getRecentSummary(date, 365);
 
             if (disposed) return;
 
@@ -144,6 +160,7 @@ export function renderStatisticsModalHistorySection(
         dispose(): void {
             disposed = true;
             ++requestVersion;
+            setLoading(false);
         }
     };
 }

@@ -281,14 +281,209 @@ describe("HistorySection 7/30 天历史模块", () => {
 
         await Promise.resolve();
 
-        expect(
-            root.findByClass(
-                "writer-stats-dashboard__history-loading"
-            )
-        ).toBeDefined();
+        const content = root.findByClass("writer-stats-dashboard__history-content")!;
+
+        expect(content.attrs["aria-busy"]).toBe("false");
+        expect(content.classes.has("is-refreshing")).toBe(false);
+        expect(content.findByClass("writer-stats-dashboard__history-loading")).toBeUndefined();
+        expect(content.findByText("2026-11-06 ~ 2026-11-12")).toBeDefined();
 
         expect(
             root.findByText("2026-10-14 ~ 2026-11-12")
         ).toBeUndefined();
+    });
+
+
+    test("切换期间保留原 DOM，旧请求失败不清除最新加载状态", async () => {
+        const root = new FakeElement();
+
+        const seven = createSummary(
+            "2026-11-06",
+            "2026-11-12"
+        );
+
+        const thirty = createSummary(
+            "2026-10-14",
+            "2026-11-12"
+        );
+
+        let rejectOld!: (reason: unknown) => void;
+        let resolveLatest!: (value: DailyHistorySummary) => void;
+
+        const old = new Promise<DailyHistorySummary>((_, reject) => {
+            rejectOld = reject;
+        });
+
+        const latest = new Promise<DailyHistorySummary>(resolve => {
+            resolveLatest = resolve;
+        });
+
+        const getRecentSummary = jest.fn()
+            .mockReturnValueOnce(old)
+            .mockReturnValueOnce(latest);
+
+        const errorSpy = jest.spyOn(console, "error")
+            .mockImplementation(() => { });
+
+        try {
+            renderHistorySection(
+                root as unknown as HTMLElement,
+                "2026-11-12",
+                seven,
+                {
+                    historyService: { getRecentSummary },
+                    selectedDays: 7,
+                    onSelectDays: jest.fn()
+                }
+            );
+
+            const content = root.findByClass(
+                "writer-stats-dashboard__history-content"
+            )!;
+
+            const originalChildren = [...content.children];
+
+            const oldDate = content.findByText(
+                "2026-11-06 ~ 2026-11-12"
+            );
+
+            expect(oldDate).toBeDefined();
+
+            root.findByText("30 天")?.listeners.click();
+            root.findByText("7 天")?.listeners.click();
+
+            expect(content.attrs["aria-busy"]).toBe("true");
+
+            expect(content.classes.has("is-refreshing")).toBe(true);
+
+            expect(content.children).toHaveLength(originalChildren.length);
+
+            originalChildren.forEach((child, index) => {
+                expect(content.children[index]).toBe(child);
+            });
+
+            expect(
+                content.findByClass("writer-stats-dashboard__history-loading")
+            ).toBeUndefined();
+
+            rejectOld(new Error("stale request"));
+
+            await Promise.resolve();
+
+            expect(content.attrs["aria-busy"]).toBe("true");
+
+            expect(content.classes.has("is-refreshing")).toBe(true);
+
+            expect(
+                content.findByText("2026-11-06 ~ 2026-11-12")
+            ).toBe(oldDate);
+
+            expect(
+                content.findByClass("writer-stats-dashboard__history-error")
+            ).toBeUndefined();
+
+            expect(errorSpy).not.toHaveBeenCalled();
+
+            resolveLatest(seven);
+
+            await Promise.resolve();
+
+            expect(content.attrs["aria-busy"]).toBe("false");
+
+            expect(content.classes.has("is-refreshing")).toBe(false);
+
+            expect(
+                content.findByText("2026-11-06 ~ 2026-11-12")
+            ).toBeDefined();
+
+            expect(
+                content.findByText("2026-11-06 ~ 2026-11-12")
+            ).not.toBe(oldDate);
+
+            expect(
+                content.findByText(`${thirty.startDate} ~ ${thirty.endDate}`)
+            ).toBeUndefined();
+
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
+
+    test("当前请求失败清除忙碌状态，切换其他范围后正常恢复", async () => {
+        const root = new FakeElement();
+
+        const seven = createSummary(
+            "2026-11-06",
+            "2026-11-12"
+        );
+
+        let resolveRetry!: (value: DailyHistorySummary) => void;
+
+        const retry = new Promise<DailyHistorySummary>(resolve => {
+            resolveRetry = resolve;
+        });
+
+        const getRecentSummary = jest.fn()
+            .mockRejectedValueOnce(new Error("current request"))
+            .mockReturnValueOnce(retry);
+
+        const errorSpy = jest.spyOn(console, "error")
+            .mockImplementation(() => { });
+
+        try {
+            renderHistorySection(
+                root as unknown as HTMLElement,
+                "2026-11-12",
+                seven,
+                {
+                    historyService: { getRecentSummary },
+                    selectedDays: 7,
+                    onSelectDays: jest.fn()
+                }
+            );
+
+            const content = root.findByClass(
+                "writer-stats-dashboard__history-content"
+            )!;
+
+            root.findByText("30 天")?.listeners.click();
+
+            await Promise.resolve();
+
+            expect(content.attrs["aria-busy"]).toBe("false");
+
+            expect(content.classes.has("is-refreshing")).toBe(false);
+
+            expect(
+                content.findByClass("writer-stats-dashboard__history-error")?.text
+            ).toBe("历史数据加载失败，请重试");
+
+            root.findByText("7 天")?.listeners.click();
+
+            expect(content.attrs["aria-busy"]).toBe("true");
+
+            expect(content.classes.has("is-refreshing")).toBe(false);
+
+            expect(
+                content.findByClass("writer-stats-dashboard__history-loading")
+            ).toBeDefined();
+
+            resolveRetry(seven);
+
+            await Promise.resolve();
+
+            expect(content.attrs["aria-busy"]).toBe("false");
+
+            expect(
+                content.findByClass("writer-stats-dashboard__history-error")
+            ).toBeUndefined();
+
+            expect(
+                content.findByText("2026-11-06 ~ 2026-11-12")
+            ).toBeDefined();
+
+        } finally {
+            errorSpy.mockRestore();
+        }
     });
 });

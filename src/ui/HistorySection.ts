@@ -36,7 +36,7 @@ function renderHistoryContent(
     renderOverviewMetric(grid, "连续写作", `${summary.writingStreak} 天`);
     renderOverviewMetric(grid, "最长连续", `${summary.longesWritingStreak} 天`);
 
-    renderTrendChartSection(container, summary, {variant: "dashboard"});
+    renderTrendChartSection(container, summary, { variant: "dashboard" });
 
     const bestDay = container.createDiv({
         cls: "writer-stats-dashboard__best-day"
@@ -73,6 +73,7 @@ export function renderHistorySection(
     let selectedDays = options.selectedDays;
     let requestVersion = 0;
     let disposed = false;
+    let hasSummary = true;
 
     const section = container.createDiv({
         cls: [
@@ -129,6 +130,11 @@ export function renderHistorySection(
         version === requestVersion &&
         historyContent.isConnected;
 
+    const setLoading = (loading: boolean): void => {
+        historyContent.setAttribute("aria-busy", String(loading));
+        historyContent.classList.toggle("is-refreshing", loading && hasSummary);
+    }
+
     const changeRange = async (days: historyRangeDays): Promise<void> => {
         if (disposed || days === selectedDays) {
             return;
@@ -140,21 +146,26 @@ export function renderHistorySection(
 
         const version = ++requestVersion;
 
-        historyContent.empty();
-        historyContent.createDiv({
-            cls: "writer-stats-dashboard__history-loading",
-            text: "正在加载历史数据....."
-        });
+        setLoading(true);
+
+        if (!hasSummary) {
+            historyContent.empty();
+            historyContent.createDiv({
+                cls: "writer-stats-dashboard__history-loading",
+                text: "正在加载历史数据....."
+            });
+        }
 
         try {
-            const summary = await options.historyService.getRecentSummary(date,days);
-            
+            const summary = await options.historyService.getRecentSummary(date, days);
+
             if (!isCurrent(version)) {
                 return;
             }
 
             historyContent.empty();
-            renderHistoryContent(historyContent,summary);
+            renderHistoryContent(historyContent, summary);
+            hasSummary = true;
         } catch (error) {
             if (!isCurrent(version)) {
                 return;
@@ -165,11 +176,16 @@ export function renderHistorySection(
                 error
             );
 
+            hasSummary = false;
             historyContent.empty();
             historyContent.createDiv({
                 cls: "writer-stats-dashboard__history-error",
                 text: "历史数据加载失败，请重试"
             });
+        } finally {
+            if (isCurrent(version)) {
+                setLoading(false);
+            }
         }
     };
 
@@ -182,12 +198,14 @@ export function renderHistorySection(
     });
 
     updateButtonState();
-    renderHistoryContent(historyContent,initialSummary);
+    renderHistoryContent(historyContent, initialSummary);
+    setLoading(false);
 
     return {
         dispose(): void {
             disposed = true;
             ++requestVersion;
+            setLoading(false);
         }
     };
 }

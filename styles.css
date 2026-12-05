@@ -519,6 +519,34 @@
   color: var(--text-muted);
 }
 
+/* History range refresh: keep the last summary in normal flow */
+
+.writer-stats-modal__history-content.is-refreshing,
+.writer-stats-dashboard__history-content.is-refreshing {
+  position: relative;
+  cursor: progress;
+}
+
+.writer-stats-modal__history-content.is-refreshing::after,
+.writer-stats-dashboard__history-content.is-refreshing::after {
+  content: "正在加载新范围...";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  text-align: center;
+  pointer-events: none;
+}
+
 /* Narrow modal */
 
 @media (max-width: 700px) {

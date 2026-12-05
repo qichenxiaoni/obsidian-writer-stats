@@ -18,8 +18,8 @@ interface FakeOptions {
 
 class FakeElement {
     readonly children: FakeElement[] = [];
-    readonly attrs: Record<string,string> = {};
-    readonly listeners: Record<string, () => void > = {};
+    readonly attrs: Record<string, string> = {};
+    readonly listeners: Record<string, () => void> = {};
     readonly classes = new Set<string>();
 
     readonly classList = {
@@ -42,7 +42,7 @@ class FakeElement {
         this.text = options.text ?? "";
     }
 
-    createDiv(options: FakeOptions = {}) : FakeElement {
+    createDiv(options: FakeOptions = {}): FakeElement {
         const child = new FakeElement(options);
         this.children.push(child);
         return child;
@@ -136,7 +136,7 @@ describe("StatisticsModalHistorySection", () => {
         );
 
         const getRecentSummary = jest.fn(
-            (_date: string,days: number) => Promise.resolve(days === 365 ? year : seven)
+            (_date: string, days: number) => Promise.resolve(days === 365 ? year : seven)
         );
 
         const handle = renderStatisticsModalHistorySection(
@@ -148,26 +148,26 @@ describe("StatisticsModalHistorySection", () => {
         await handle.ready;
 
         expect(getRecentSummary.mock.calls).toEqual([
-            ["2026-11-23",7],
-            ["2026-11-23",365]
+            ["2026-11-23", 7],
+            ["2026-11-23", 365]
         ]);
 
         expect(root.findByText("7 天")?.classes.has("is-active")).toBe(true);
 
         expect(root.findByText("7 天")?.attrs["aria-pressed"]).toBe("true");
-        
+
         expect(root.findByText("30 天")?.attrs["aria-pressed"]).toBe("false");
-        
+
         expect(root.findByText("2026-11-17 ~ 2026-11-23")).toBeDefined();
-        
+
         expect(root.findByText("+20")).toBeDefined();
-        
+
         expect(root.findByText("+16")).toBeDefined();
-        
+
         expect(root.findByText("2 / 7")).toBeDefined();
-        
+
         expect(root.findByText("2026-11-23 · +15")).toBeDefined();
-        
+
         expect(root.findByClass("writer-stats-modal__history-metric-value")).toBeDefined();
 
         expect(renderTrendChartSection).toHaveBeenCalledWith(
@@ -211,7 +211,7 @@ describe("StatisticsModalHistorySection", () => {
         root.findByText("30 天")?.listeners.click();
 
         expect(root.findByText("30 天")?.classes.has("is-active")).toBe(true);
-        
+
         expect(root.findByText("7 天")?.classes.has("is-active")).toBe(false);
 
         expect(root.findByText("30 天")?.attrs["aria-pressed"]).toBe("true");
@@ -241,7 +241,7 @@ describe("StatisticsModalHistorySection", () => {
         );
 
         root.findByText("30 天")?.listeners.click();
-        
+
         root.findByText("7 天")?.listeners.click();
 
         pending[2](summary("2026-11-17", "2026-11-23"));
@@ -301,10 +301,10 @@ describe("StatisticsModalHistorySection", () => {
     test("切换失败在历史区显示错误，其他内容不被清空", async () => {
         const root = new FakeElement();
 
-        const errorSpy = jest.spyOn(console,"error").mockImplementation(() => {});
+        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
         const getRecentSummary = jest.fn(
-            (_date: string, days: number) => 
+            (_date: string, days: number) =>
                 days === 30
                     ? Promise.reject(new Error("network"))
                     : Promise.resolve(
@@ -325,7 +325,7 @@ describe("StatisticsModalHistorySection", () => {
 
             await Promise.resolve();
             await Promise.resolve();
-            
+
             expect(root.findByText("历史数据加载失败，请重试")?.classes.has(
                 "writer-stats-modal__history-error"
             )).toBe(true);
@@ -344,7 +344,7 @@ describe("StatisticsModalHistorySection", () => {
         const getRecentSummary = jest.fn()
             .mockRejectedValueOnce(new Error("range failed"))
             .mockResolvedValue(data);
-        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
         try {
             const handle = renderStatisticsModalHistorySection(
@@ -374,7 +374,7 @@ describe("StatisticsModalHistorySection", () => {
         const getRecentSummary = jest.fn()
             .mockResolvedValueOnce(summary("2026-11-17", "2026-11-23"))
             .mockRejectedValueOnce(new Error("year failed"));
-        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
         try {
             const handle = renderStatisticsModalHistorySection(
@@ -413,7 +413,7 @@ describe("StatisticsModalHistorySection", () => {
             .mockReturnValueOnce(old)
             .mockResolvedValueOnce(data)
             .mockReturnValueOnce(disposed);
-        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+        const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
         try {
             const handle = renderStatisticsModalHistorySection(
@@ -435,7 +435,7 @@ describe("StatisticsModalHistorySection", () => {
 
             expect(root.findByText("2026-11-17 ~ 2026-11-23")).toBeDefined();
             expect(root.findByClass("writer-stats-modal__history-error")).toBeUndefined();
-            
+
             root.findByText("30 天")?.listeners.click();
 
             handle.dispose();
@@ -449,5 +449,161 @@ describe("StatisticsModalHistorySection", () => {
         } finally {
             errorSpy.mockRestore();
         }
+    });
+
+
+    test("首次查询仍显示加载状态，成功后清除忙碌标记", async () => {
+        const root = new FakeElement();
+
+        const data = summary(
+            "2026-11-17",
+            "2026-11-23"
+        );
+
+        let resolveFirst!: (value: DailyHistorySummary) => void;
+
+        const pending = new Promise<DailyHistorySummary>(resolve => {
+            resolveFirst = resolve;
+        });
+
+        const getRecentSummary = jest.fn()
+            .mockReturnValueOnce(pending)
+            .mockResolvedValue(data);
+
+        const handle = renderStatisticsModalHistorySection(
+            root as unknown as HTMLElement,
+            "2026-11-23",
+            service(getRecentSummary)
+        );
+
+        const content = root.findByClass(
+            "writer-stats-modal__history-content"
+        )!;
+
+        expect(content.attrs["aria-busy"]).toBe("true");
+
+        expect(content.classes.has("is-refreshing")).toBe(false);
+
+        expect(
+            content.findByClass("writer-stats-modal__history-loading")
+        ).toBeDefined();
+
+        resolveFirst(data);
+
+        await handle.ready;
+
+        expect(content.attrs["aria-busy"]).toBe("false");
+
+        expect(
+            content.findByClass("writer-stats-modal__history-loading")
+        ).toBeUndefined();
+
+        expect(
+            content.findByText("2026-11-17 ~ 2026-11-23")
+        ).toBeDefined();
+    });
+
+    test("切换期间保留原 DOM，过期请求不能结束最新加载状态", async () => {
+        const root = new FakeElement();
+
+        const seven = summary(
+            "2026-11-17",
+            "2026-11-23"
+        );
+
+        const thirty = summary(
+            "2026-10-25",
+            "2026-11-23"
+        );
+
+        let resolveOld!: (value: DailyHistorySummary) => void;
+        let resolveLatest!: (value: DailyHistorySummary) => void;
+
+        const old = new Promise<DailyHistorySummary>(resolve => {
+            resolveOld = resolve;
+        });
+
+        const latest = new Promise<DailyHistorySummary>(resolve => {
+            resolveLatest = resolve;
+        });
+
+        const getRecentSummary = jest.fn()
+            .mockResolvedValueOnce(seven)
+            .mockResolvedValueOnce(seven)
+            .mockReturnValueOnce(old)
+            .mockReturnValueOnce(latest);
+
+        const handle = renderStatisticsModalHistorySection(
+            root as unknown as HTMLElement,
+            "2026-11-23",
+            service(getRecentSummary)
+        );
+
+        await handle.ready;
+
+        const content = root.findByClass(
+            "writer-stats-modal__history-content"
+        )!;
+
+        const originalChildren = [...content.children];
+
+        const oldDate = content.findByText(
+            "2026-11-17 ~ 2026-11-23"
+        );
+
+        expect(oldDate).toBeDefined();
+
+        root.findByText("30 天")?.listeners.click();
+        root.findByText("7 天")?.listeners.click();
+
+        expect(content.attrs["aria-busy"]).toBe("true");
+
+        expect(content.classes.has("is-refreshing")).toBe(true);
+
+        expect(content.children).toHaveLength(originalChildren.length);
+
+        originalChildren.forEach((child, index) => {
+            expect(content.children[index]).toBe(child);
+        });
+
+        expect(
+            content.findByClass("writer-stats-modal__history-loading")
+        ).toBeUndefined();
+
+        resolveOld(thirty);
+
+        await Promise.resolve();
+
+        expect(content.attrs["aria-busy"]).toBe("true");
+
+        expect(content.classes.has("is-refreshing")).toBe(true);
+
+        expect(
+            content.findByText("2026-11-17 ~ 2026-11-23")
+        ).toBe(oldDate);
+
+        expect(
+            content.findByText("2026-10-25 ~ 2026-11-23")
+        ).toBeUndefined();
+
+        resolveLatest(seven);
+
+        await Promise.resolve();
+
+        expect(content.attrs["aria-busy"]).toBe("false");
+
+        expect(content.classes.has("is-refreshing")).toBe(false);
+
+        expect(
+            content.findByText("2026-11-17 ~ 2026-11-23")
+        ).toBeDefined();
+
+        expect(
+            content.findByText("2026-11-17 ~ 2026-11-23")
+        ).not.toBe(oldDate);
+
+        expect(renderTrendChartSection).toHaveBeenCalledTimes(2);
+
+        expect(renderYearHeatmapSection).toHaveBeenCalledTimes(1);
     });
 });
