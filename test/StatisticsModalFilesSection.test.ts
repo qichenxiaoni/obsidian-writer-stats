@@ -5,52 +5,7 @@ import {
     renderStatisticsModalFilesSection,
     type StatisticsModalFilesOptions
 } from "../src/ui/StatisticsModalFilesSection";
-
-interface FakeOptions {
-    cls?: string;
-    text?: string;
-}
-
-class FakeElement {
-    readonly children: FakeElement[] = [];
-    readonly classes: Set<string>;
-    readonly listeners: Record<string, () => void> = {};
-    readonly text: string;
-
-    constructor(options: FakeOptions = {}, readonly tag = "div") {
-        this.classes = new Set((options.cls ?? "").split(" ").filter(Boolean));
-        this.text = options.text ?? "";
-    }
-
-    createEl(tag: string, options: FakeOptions = {}): FakeElement {
-        const child = new FakeElement(options, tag);
-        this.children.push(child);
-        return child;
-    }
-
-    createDiv(options: FakeOptions = {}): FakeElement {
-        return this.createEl("div", options);
-    }
-
-    createSpan(options: FakeOptions = {}): FakeElement {
-        return this.createEl("span", options);
-    }
-
-    addClass(cls: string): void {
-        this.classes.add(cls);
-    }
-
-    addEventListener(event: string, listener: () => void): void {
-        this.listeners[event] = listener;
-    }
-
-    findAll(cls: string): FakeElement[] {
-        return [
-            ...(this.classes.has(cls) ? [this] : []),
-            ...this.children.flatMap(child => child.findAll(cls))
-        ];
-    }
-}
+import { FakeElement } from "./helpers/FakeElement";
 
 function activity(path: string, added: number, deleted: number): DailyFileActivity {
     return {

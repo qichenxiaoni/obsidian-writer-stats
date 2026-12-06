@@ -3,42 +3,7 @@ import { EMPTY_COUNT_RESULT } from "../src/domain/CountResult";
 import type { DailyOverview } from "../src/domain/DailyOverview";
 import { GoalService } from "../src/core/GoalService";
 import { renderStatisticsModalOverviewSection } from "../src/ui/StatisticsModalOverviewSection";
-
-interface FakeOptions {
-    cls?: string;
-    text?: string;
-}
-
-class FakeElement {
-    readonly children: FakeElement[] = [];
-    readonly classes: string[];
-    readonly style = { width: "" };
-    readonly text: string;
-
-    constructor(options: FakeOptions = {}, readonly tag = "div") {
-        this.classes = (options.cls ?? "").split(" ").filter(Boolean);
-        this.text = options.text ?? "";
-    }
-
-    createDiv(options: FakeOptions = {}): FakeElement {
-        const child = new FakeElement(options);
-        this.children.push(child);
-        return child;
-    }
-
-    createSpan(options: FakeOptions = {}): FakeElement {
-        const child = new FakeElement(options, "span");
-        this.children.push(child);
-        return child;
-    }
-
-    findAll(cls: string): FakeElement[] {
-        return [
-            ...(this.classes.includes(cls) ? [this] : []),
-            ...this.children.flatMap(child => child.findAll(cls))
-        ];
-    }
-}
+import { FakeElement } from "./helpers/FakeElement";
 
 const prefix = "writer-stats-modal__";
 
@@ -79,7 +44,7 @@ function texts(root: FakeElement, cls: string): string[] {
 describe("StatisticsModalOverviewSection", () => {
     test("日期、摘要、目标保持原有根节点顺序", () => {
         const root = render(55, 5, 2);
-        expect(root.children.map(node => node.classes[0])).toEqual([
+        expect(root.children.map(node => Array.from(node.classes)[0])).toEqual([
             prefix + "date",
             prefix + "summary",
             prefix + "goal"
@@ -93,7 +58,7 @@ describe("StatisticsModalOverviewSection", () => {
         const cards = root.findAll(prefix + "metric");
         expect(cards).toHaveLength(4);
         expect(root.findAll(prefix + "mertic")).toHaveLength(0);
-        expect(cards.map(card => card.children.map(node => node.classes[0])))
+        expect(cards.map(card => card.children.map(node => Array.from(node.classes)[0])))
             .toEqual(Array.from({ length: 4 }, () => [
                 prefix + "metric-label", prefix + "metric-value"
             ]));

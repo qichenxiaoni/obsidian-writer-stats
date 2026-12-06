@@ -2,51 +2,7 @@
 import { EMPTY_COUNT_RESULT } from "../src/domain/CountResult";
 import type { DailyOverview } from "../src/domain/DailyOverview";
 import { renderDashboardOverview } from "../src/ui/DashboardOverviewSection";
-
-interface FakeOptions {
-    cls?: string;
-    text?: string;
-}
-
-class FakeElement {
-    readonly children: FakeElement[] = [];
-    readonly classes: string[];
-    readonly style: { width: string } = { width: "" };
-    readonly tag: string;
-    text: string;
-
-    constructor(options: FakeOptions = {}, tag = "div") {
-        this.classes = (options.cls ?? "")
-            .split(" ")
-            .filter(Boolean);
-
-        this.text = options.text ?? "";
-        this.tag = tag;
-    }
-
-    createDiv(options: FakeOptions = {}): FakeElement {
-        const child = new FakeElement(options);
-        this.children.push(child);
-        return child;
-    }
-
-    createEl(tag: string, options: FakeOptions = {}): FakeElement {
-        const child = new FakeElement(options, tag);
-        this.children.push(child);
-        return child;
-    }
-
-    findAll(cls: string): FakeElement[] {
-        return [
-            ...(this.classes.includes(cls) ? [this] : []),
-            ...this.children.flatMap(child => child.findAll(cls))
-        ];
-    }
-
-    find(cls: string): FakeElement | undefined {
-        return this.findAll(cls)[0];
-    }
-}
+import { FakeElement } from "./helpers/FakeElement";
 
 function overview(
     added: number,
@@ -106,7 +62,7 @@ describe("DashboardOverviewSection 今日概览", () => {
         expect(content)
             .toBe(root.find("writer-stats-dashboard__content"));
 
-        expect(root.children.map(child => child.classes[0]))
+        expect(root.children.map(child => Array.from(child.classes)[0]))
             .toEqual([
                 "writer-stats-dashboard__header",
                 "writer-stats-dashboard__content"

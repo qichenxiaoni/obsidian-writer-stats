@@ -1,91 +1,13 @@
 import type { DailyHistoryService } from "../src/core/DailyHistoryService";
 import type { DailyHistorySummary } from "../src/domain/DailyHistorySummary";
 import { renderMonthlyStatsSection } from "../src/ui/MonthlyStatsSection";
+import { FakeElement } from "./helpers/FakeElement";
 
 jest.mock("obsidian", () => ({ Notice: jest.fn()}), { virtual: true });
 
 jest.mock("../src/ui/CsvVaultExporter", () => ({saveMonthlyCsvToVault:jest.fn()}));
 
 jest.mock("../src/ui/TrendChartSection", () => ({renderTrendChartSection: jest.fn()}));
-
-interface CreateOptions {
-    cls?: string | string[];
-    text?: string;
-}
-
-class FakeElement {
-    children: FakeElement[] = [];
-    attrs: Record<string, string> = {};
-    listeners: Record<string, () => void> = {};
-    text = "";
-    type = "";
-    title = "";
-    disabled = false;
-    isConnected = true;
-    classes: string[] = [];
-
-    constructor(options: CreateOptions = {}) {
-        this.classes = typeof options.cls === "string"
-            ? options.cls.split(" ")
-            : options.cls ?? [];
-        this.text = options.text ?? "";
-    }
-
-    createDiv(options: CreateOptions = {}): FakeElement {
-        return this.add(options);
-    }
-
-    createEl(_tag: string, options: CreateOptions = {}): FakeElement {
-        return this.add(options);
-    }
-
-    createSpan(options: CreateOptions = {}): FakeElement {
-        return this.add(options);
-    }
-
-    add(options: CreateOptions): FakeElement {
-        const child = new FakeElement(options);
-        this.children.push(child);
-        return child;
-    }
-
-    setAttribute(key: string, value: string): void {
-        this.attrs[key] = value;
-    }
-
-    setText(value: string): void {
-        this.text = value;
-    }
-
-    addClass(value: string): void {
-        this.classes.push(value);
-    }
-
-    removeClass(value: string): void {
-        this.classes = this.classes.filter(item => item !== value);
-    }
-
-    empty(): void {
-        this.children = [];
-    }
-
-    addEventListener(name: string, callback: () => void): void {
-        this.listeners[name] = callback;
-    }
-
-    findByAria(label: string): FakeElement | undefined {
-        if (this.attrs["aria-label"] === label) {
-            return this;
-        }
-
-        for (const child of this.children) {
-            const found = child.findByAria(label);
-            if (found) return found;
-        }
-
-        return undefined;
-    }
-}
 
 function summary(date: string): DailyHistorySummary {
     return {

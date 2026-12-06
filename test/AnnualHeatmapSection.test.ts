@@ -11,115 +11,11 @@ import {
     renderYearHeatmapSection
 } from "../src/ui/YearHeatmapSection";
 
+import { FakeElement } from "./helpers/FakeElement";
+
 jest.mock("../src/ui/YearHeatmapSection", () => ({
     renderYearHeatmapSection: jest.fn()
 }));
-
-interface FakeOptions {
-    cls?: string;
-    text?: string;
-}
-
-class FakeElement {
-    readonly children: FakeElement[] = [];
-    readonly attrs: Record<string, string> = {};
-    readonly listeners: Record<string, () => void> = {};
-    readonly classes = new Set<string>();
-
-    text = "";
-    type = "";
-    disabled = false;
-    isConnected = true;
-
-    constructor(options: FakeOptions = {}) {
-        options.cls?.split(" ").forEach(
-            cls => this.classes.add(cls)
-        );
-
-        this.text = options.text ?? "";
-    }
-
-    private add(options: FakeOptions): FakeElement {
-        const child = new FakeElement(options);
-
-        this.children.push(child);
-
-        return child;
-    }
-
-    createDiv(options: FakeOptions = {}): FakeElement {
-        return this.add(options);
-    }
-
-    createSpan(options: FakeOptions = {}): FakeElement {
-        return this.add(options);
-    }
-
-    createEl(
-        _tag: string,
-        options: FakeOptions = {}
-    ): FakeElement {
-        return this.add(options);
-    }
-
-    setAttribute(
-        name: string,
-        value: string
-    ): void {
-        this.attrs[name] = value;
-    }
-
-    setText(text: string): void {
-        this.text = text;
-    }
-
-    hasChildNodes(): boolean {
-        return this.children.length > 0;
-    }
-
-    empty(): void {
-        this.children.length = 0;
-    }
-
-    addEventListener(
-        event: string,
-        callback: () => void
-    ): void {
-        this.listeners[event] = callback;
-    }
-
-    findByClass(name: string): FakeElement | undefined {
-        if (this.classes.has(name)) {
-            return this;
-        }
-
-        for (const child of this.children) {
-            const found = child.findByClass(name);
-
-            if (found) {
-                return found;
-            }
-        }
-
-        return undefined;
-    }
-
-    findByAria(label: string): FakeElement | undefined {
-        if (this.attrs["aria-label"] === label) {
-            return this;
-        }
-
-        for (const child of this.children) {
-            const found = child.findByAria(label);
-
-            if (found) {
-                return found;
-            }
-        }
-
-        return undefined;
-    }
-}
 
 function summary(date: string): DailyHistorySummary {
     return {

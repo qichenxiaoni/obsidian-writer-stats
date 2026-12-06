@@ -7,107 +7,11 @@ import {
     renderHistorySection
 } from "../src/ui/HistorySection";
 
+import { FakeElement } from "./helpers/FakeElement";
+
 jest.mock("../src/ui/TrendChartSection", () => ({
     renderTrendChartSection: jest.fn()
 }));
-
-interface FakeOptions {
-    cls?: string | string[];
-    text?: string;
-    attr?: Record<string, string>;
-}
-
-class FakeElement {
-    readonly children: FakeElement[] = [];
-    readonly attrs: Record<string, string> = {};
-    readonly listeners: Record<string, () => void> = {};
-    readonly classes = new Set<string>();
-
-    readonly classList = {
-        toggle: (name: string, force: boolean): void => {
-            if (force) {
-                this.classes.add(name);
-            } else {
-                this.classes.delete(name);
-            }
-        }
-    };
-
-    text = "";
-    isConnected = true;
-
-    constructor(options: FakeOptions = {}) {
-        const classes = typeof options.cls === "string"
-            ? options.cls.split(" ")
-            : options.cls ?? [];
-
-        classes.forEach(name => this.classes.add(name));
-        Object.assign(this.attrs, options.attr ?? {});
-        this.text = options.text ?? "";
-    }
-
-    private add(options: FakeOptions): FakeElement {
-        const child = new FakeElement(options);
-        this.children.push(child);
-        return child;
-    }
-
-    createDiv(options: FakeOptions = {}): FakeElement {
-        return this.add(options);
-    }
-
-    createEl(
-        _tag: string,
-        options: FakeOptions = {}
-    ): FakeElement {
-        return this.add(options);
-    }
-
-    createSpan(options: FakeOptions = {}): FakeElement {
-        return this.add(options);
-    }
-
-    addEventListener(
-        event: string,
-        callback: () => void
-    ): void {
-        this.listeners[event] = callback;
-    }
-
-    setAttribute(name: string, value: string): void {
-        this.attrs[name] = value;
-    }
-
-    empty(): void {
-        this.children.length = 0;
-    }
-
-    findByText(text: string): FakeElement | undefined {
-        if (this.text === text) {
-            return this;
-        }
-
-        for (const child of this.children) {
-            const found = child.findByText(text);
-            if (found) return found;
-        }
-
-        return undefined;
-    }
-
-    findByClass(name: string): FakeElement | undefined {
-        if (this.classes.has(name)) {
-            return this;
-        }
-
-        for (const child of this.children) {
-            const found = child.findByClass(name);
-            if (found) return found;
-        }
-
-        return undefined;
-    }
-}
 
 function createSummary(
     start: string,

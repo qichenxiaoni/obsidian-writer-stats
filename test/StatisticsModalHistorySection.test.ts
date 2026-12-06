@@ -3,6 +3,7 @@ import type { DailyHistorySummary } from "../src/domain/DailyHistorySummary";
 import { renderTrendChartSection } from "../src/ui/TrendChartSection";
 import { renderYearHeatmapSection } from "../src/ui/YearHeatmapSection";
 import { renderStatisticsModalHistorySection } from "../src/ui/StatisticsModalHistorySection";
+import { FakeElement } from "./helpers/FakeElement";
 
 jest.mock("../src/ui/TrendChartSection", () => ({
     renderTrendChartSection: jest.fn()
@@ -10,88 +11,6 @@ jest.mock("../src/ui/TrendChartSection", () => ({
 jest.mock("../src/ui/YearHeatmapSection", () => ({
     renderYearHeatmapSection: jest.fn()
 }));
-
-interface FakeOptions {
-    cls?: string;
-    text?: string;
-}
-
-class FakeElement {
-    readonly children: FakeElement[] = [];
-    readonly attrs: Record<string, string> = {};
-    readonly listeners: Record<string, () => void> = {};
-    readonly classes = new Set<string>();
-
-    readonly classList = {
-        toggle: (name: string, enable: boolean): void => {
-            if (enable) {
-                this.classes.add(name);
-            } else {
-                this.classes.delete(name);
-            }
-        }
-    };
-
-    text: string;
-
-    constructor(options: FakeOptions = {}) {
-        for (const cls of (options.cls ?? "").split(" ").filter(Boolean)) {
-            this.classes.add(cls);
-        }
-
-        this.text = options.text ?? "";
-    }
-
-    createDiv(options: FakeOptions = {}): FakeElement {
-        const child = new FakeElement(options);
-        this.children.push(child);
-        return child;
-    }
-
-    createEl(
-        _tag: string,
-        options: FakeOptions = {}
-    ): FakeElement {
-        return this.createDiv(options);
-    }
-
-    setAttribute(name: string, value: string): void {
-        this.attrs[name] = value;
-    }
-
-    addEventListener(
-        event: string,
-        listener: () => void
-    ): void {
-        this.listeners[event] = listener;
-    }
-
-    empty(): void {
-        this.children.length = 0;
-    }
-
-    findByText(text: string): FakeElement | undefined {
-        if (this.text === text) return this;
-
-        for (const child of this.children) {
-            const found = child.findByText(text);
-            if (found) return found;
-        }
-
-        return undefined;
-    }
-
-    findByClass(cls: string): FakeElement | undefined {
-        if (this.classes.has(cls)) return this;
-
-        for (const child of this.children) {
-            const found = child.findByClass(cls);
-            if (found) return found;
-        }
-
-        return undefined;
-    }
-}
 
 function summary(
     start: string,

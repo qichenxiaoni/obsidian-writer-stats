@@ -36,6 +36,8 @@ import {
     FileWritingDetailModal
 } from "../src/ui/FileWritingDetailModal";
 
+import { FakeElement } from "./helpers/FakeElement";
+
 jest.mock("../src/ui/WritingTimeSection", () => ({
     renderWritingTimeSection: jest.fn()
 }));
@@ -53,56 +55,6 @@ jest.mock("../src/ui/FileWritingDetailModal", () => ({
         open: jest.fn()
     }))
 }));
-
-interface CreateOptions {
-    cls?: string;
-    text?: string;
-}
-
-class FakeElement {
-    children: FakeElement[] = [];
-    text = "";
-    isConnected = true;
-
-    readonly classes: string[];
-
-    constructor(options: CreateOptions = {}) {
-        this.classes = (options.cls ?? "")
-            .split(" ")
-            .filter(Boolean);
-
-        this.text = options.text ?? "";
-    }
-
-    createDiv(options: CreateOptions = {}): FakeElement {
-        const child = new FakeElement(options);
-        this.children.push(child);
-        return child;
-    }
-
-    empty(): void {
-        this.children = [];
-        this.text = "";
-    }
-
-    setText(value: string): void {
-        this.children = [];
-        this.text = value;
-    }
-
-    findByClass(cls: string): FakeElement | undefined {
-        if (this.classes.includes(cls)) {
-            return this;
-        }
-
-        for (const child of this.children) {
-            const found = child.findByClass(cls);
-            if (found) return found;
-        }
-
-        return undefined;
-    }
-}
 
 const month = {
     startDate: "2026-11-01",
