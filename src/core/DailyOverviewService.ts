@@ -34,7 +34,7 @@ export class DailyOverviewService {
             summary,
 
             goal:
-                this.goalService.calculte(
+                this.goalService.calculate(
                     summary.added.total,
                     settings.dailyGoal
                 )

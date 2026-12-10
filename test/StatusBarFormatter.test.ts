@@ -139,6 +139,36 @@ describe(
             }
         );
 
+        test("零净增长在状态栏和两种 Tooltip 中不显示正号", () => {
+            const summary = makeSummary(0, 0, 0, 0);
+            const overview: DailyOverview = {
+                summary,
+                goal: {
+                    current: 0, goal: 200, remaining: 200,
+                    percentage: 0, completed: false
+                }
+            };
+
+            expect(formatStatusBarText(summary)).toBe("今日 +0 · 净增 0");
+            expect(formatStatusBarTooltip(summary)).toContain("净增：0");
+            expect(formatGoalStatusBarTooltip(overview)).toContain("今日净增：0");
+        });
+
+        test("负净增长在两种 Tooltip 中保留负号", () => {
+            const summary = makeSummary(0, 4, -4, 1);
+            const overview: DailyOverview = {
+                summary,
+                goal: {
+                    current: 0, goal: 200, remaining: 200,
+                    percentage: 0, completed: false
+                }
+            };
+
+            expect(formatStatusBarText(summary)).toBe("今日 +0 · 净增 -4");
+            expect(formatStatusBarTooltip(summary)).toContain("净增：-4");
+            expect(formatGoalStatusBarTooltip(overview)).toContain("今日净增：-4");
+        });
+
         test(
             "正确格式化每日目标状态栏",
             () => {

@@ -1,7 +1,7 @@
 import type { GoalProgress } from "../domain/GoalProgress";
 
 export class GoalService {
-    calculte (
+    calculate (
         current: number,
         goal: number
     ): GoalProgress {

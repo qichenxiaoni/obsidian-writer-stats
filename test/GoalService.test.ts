@@ -10,7 +10,7 @@ describe(
             "正确计算未完成目标",
             () => {
                 const result = 
-                    service.calculte(
+                    service.calculate(
                         640,
                         1000
                     );
@@ -36,7 +36,7 @@ describe(
             "达到目标时标记为完成",
             () => {
                 const result =
-                    service.calculte(
+                    service.calculate(
                         1000,
                         1000
                     );
@@ -59,7 +59,7 @@ describe(
             "超出目标时保留实际百分比",
             () => {
                 const result =
-                    service.calculte(
+                    service.calculate(
                         1350,
                         1000
                     );
@@ -82,7 +82,7 @@ describe(
             "负数 current 会被保护为 0",
             () => {
                 const result =
-                    service.calculte(
+                    service.calculate(
                         -100,
                         1000
                     );
@@ -105,7 +105,7 @@ describe(
             "非法的零目标会被保护",
             () => {
                 const result =
-                    service.calculte(
+                    service.calculate(
                         10,
                         0
                     );

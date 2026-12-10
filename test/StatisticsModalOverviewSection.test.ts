@@ -22,7 +22,7 @@ function render(
             net: { ...EMPTY_COUNT_RESULT, total: added - deleted },
             activeFiles
         },
-        goal: new GoalService().calculte(added, target)
+        goal: new GoalService().calculate(added, target)
     };
 
     renderStatisticsModalOverviewSection(

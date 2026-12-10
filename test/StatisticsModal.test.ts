@@ -63,7 +63,7 @@ function overview(added = 0): DailyOverview {
             net: { ...EMPTY_COUNT_RESULT, total: added },
             activeFiles: added > 0 ? 1 : 0
         },
-        goal: new GoalService().calculte(added, 200)
+        goal: new GoalService().calculate(added, 200)
     };
 }
 

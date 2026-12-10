@@ -1,15 +1,6 @@
 import type { DailySummary } from "../domain/DailySummary";
 import type { DailyOverview } from "../domain/DailyOverview";
-
-function formatSigned(
-    value: number
-): string {
-    if (value > 0) {
-        return `+${value}`;
-    }
-
-    return String(value);
-}
+import { formatSigned } from "./StatsPresentation";
 
 export function formatStatusBarText(
     summary: DailySummary
@@ -54,12 +45,7 @@ export function formatGoalStatusBarTooltip(
     goal
   } = overview;
 
-  const net =
-    summary.net.total > 0
-      ? `+${summary.net.total}`
-      : String(
-          summary.net.total
-        );
+  const net = formatSigned(summary.net.total);
 
   return [
     `今日新增：${summary.added.total}`,

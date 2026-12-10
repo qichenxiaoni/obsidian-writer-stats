@@ -6,11 +6,7 @@ import {
     buildYearHeatmapLayout
 } from "../core/YearHeatmapLayout";
 
-function signed(value: number): string {
-    return value > 0
-        ? `+${value}`
-        : String(value);
-}
+import { formatSigned } from "./StatsPresentation";
 
 /**
  * 公共年度热力图组件。
@@ -22,7 +18,7 @@ function signed(value: number): string {
 export function renderYearHeatmapSection(
     container: HTMLElement,
     summary: DailyHistorySummary,
-    headeing: string
+    heading: string
 ): void {
     const layout = buildYearHeatmapLayout(summary.days);
 
@@ -39,7 +35,7 @@ export function renderYearHeatmapSection(
     header.createDiv({
         cls:
             "writer-stats-modal__heatmap-title",
-        text: headeing
+        text: heading
     });
 
     header.createDiv({
@@ -47,7 +43,7 @@ export function renderYearHeatmapSection(
             "writer-stats-modal__heatmap-summary",
         text:
             `${summary.activeDays} 个活跃日 · ` +
-            `新增 ${signed(summary.added)}`
+            `新增 ${formatSigned(summary.added)}`
     });
 
     if (layout.weekCount === 0) {
@@ -131,9 +127,9 @@ export function renderYearHeatmapSection(
 
         cell.title = [
             day.date,
-            `新增：${signed(day.added)}`,
+            `新增：${formatSigned(day.added)}`,
             `删除：${day.deleted}`,
-            `净增长: ${signed(day.net)}`
+            `净增长: ${formatSigned(day.net)}`
         ].join("\n");
 
         cell.setAttribute(

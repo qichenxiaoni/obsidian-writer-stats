@@ -9,6 +9,8 @@ import type {
     FileRankingSummary
 } from "../core/FileRankingService";
 
+import { formatSigned } from "./StatsPresentation";
+
 const SORT_OPTIONS: ReadonlyArray<{
     key: FileRankingSort;
     label: string;
@@ -17,12 +19,6 @@ const SORT_OPTIONS: ReadonlyArray<{
         { key: "net", label: "按净增长" },
         { key: "deleted", label: "按删除" }
     ];
-
-function signed(value: number): string {
-    return value > 0
-        ? `+${value}`
-        : String(value);
-}
 
 /**
  * 文件夹统计 UI。
@@ -151,10 +147,10 @@ export function renderFolderStatsSection(
     });
 
     const items = [
-        ["新增", signed(summary.added)],
-        ["删除", signed(summary.deleted)],
-        ["净增长", signed(summary.net)],
-        ["活跃文件", signed(summary.fileCount)]
+        ["新增", formatSigned(summary.added)],
+        ["删除", formatSigned(summary.deleted)],
+        ["净增长", formatSigned(summary.net)],
+        ["活跃文件", formatSigned(summary.fileCount)]
     ];
 
     for (const [label, value] of items) {
@@ -231,9 +227,9 @@ export function renderFolderStatsSection(
             cls:
                 "writer-stats-dashboard__folders-values",
             text:
-                `新增 ${signed(folder.added)} ` +
+                `新增 ${formatSigned(folder.added)} ` +
                 `删除 ${folder.deleted} ` +
-                `净增长 ${signed(folder.net)}`
+                `净增长 ${formatSigned(folder.net)}`
         });
 
         row.addEventListener(

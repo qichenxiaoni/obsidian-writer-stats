@@ -5,16 +5,13 @@ import {
     type FileRankingSort,
     type FileRankingSummary
 } from "../core/FileRankingService";
+import { formatSigned } from "./StatsPresentation";
 
 const OPTIONS: ReadonlyArray<{ sort: FileRankingSort; label: string }> = [
     { sort: "added", label: "按新增" },
     { sort: "net", label: "按净增长" },
     { sort: "deleted", label: "按删除" }
 ];
-
-function signed(value: number): string {
-    return value > 0 ? `+${value}` : String(value);
-}
 
 /**
  * 排行榜纯 UI：点击排序只使用已加载数据，不再次查询仓库。
@@ -229,9 +226,9 @@ export function renderFileRankingSection(
                     "writer-stats-dashboard__ranking-values"
             });
 
-            values.createSpan({ text: `新增 ${signed(entry.added)}` });
+            values.createSpan({ text: `新增 ${formatSigned(entry.added)}` });
             values.createSpan({ text: `删除 ${entry.deleted}` });
-            values.createSpan({ text: `净增 ${signed(entry.net)}` });
+            values.createSpan({ text: `净增 ${formatSigned(entry.net)}` });
 
             const track = row.createDiv({
                 cls:
@@ -249,7 +246,7 @@ export function renderFileRankingSection(
                 bar.addClass("is-negative");
             }
 
-            track.title = `排序值: ${signed(entry[sort])}`;
+            track.title = `排序值: ${formatSigned(entry[sort])}`;
         }
     };
 

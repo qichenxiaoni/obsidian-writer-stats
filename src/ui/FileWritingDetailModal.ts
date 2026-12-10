@@ -6,9 +6,7 @@ import type {
     FileWritingDetailService
 } from "../core/FileWritingDetailService";
 
-function signed(value: number): string {
-    return value > 0 ? `+${value}` : String(value);
-}
+import { formatSigned } from "./StatsPresentation";
 
 /**
  * 单文件指定日期范围的历史统计弹窗。
@@ -152,9 +150,9 @@ export class FileWritingDetailModal extends Modal {
         });
 
         const metricData = [
-            ["新增", signed(detail.added)],
+            ["新增", formatSigned(detail.added)],
             ["删除", String(detail.deleted)],
-            ["净增长", signed(detail.net)],
+            ["净增长", formatSigned(detail.net)],
             [
                 "活跃天数",
                 `${detail.activeDays} / ${detail.totalDays}`
@@ -221,9 +219,9 @@ export class FileWritingDetailModal extends Modal {
 
             column.title =
                 `${day.date}\n` +
-                `新增：${signed(day.added)}\n` +
+                `新增：${formatSigned(day.added)}\n` +
                 `删除：${day.deleted}\n` +
-                `净增长：${signed(day.net)}`;
+                `净增长：${formatSigned(day.net)}`;
 
             const bar = column.createDiv({
                 cls:
@@ -259,7 +257,7 @@ export class FileWritingDetailModal extends Modal {
                     "writer-stats-file-detail__best",
                 text:
                     `最佳新增日期: ${best.date}` +
-                    `· ${signed(best.added)}`
+                    `· ${formatSigned(best.added)}`
             });
         }
 
@@ -323,7 +321,7 @@ export class FileWritingDetailModal extends Modal {
             });
 
             tr.createEl("td",{
-                text: signed(day.added)
+                text: formatSigned(day.added)
             });
 
             tr.createEl("td",{
@@ -331,7 +329,7 @@ export class FileWritingDetailModal extends Modal {
             });
 
             tr.createEl("td",{
-                text:signed(day.net)
+                text:formatSigned(day.net)
             });
         }
     }
