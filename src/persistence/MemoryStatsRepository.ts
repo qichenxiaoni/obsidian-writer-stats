@@ -1,6 +1,7 @@
 import type { DailyFileActivity } from "../domain/DailyFileActivity";
 import type { FileSnapshot } from "../domain/FileSnapshot";
 import type { StatsRepository } from "./StatsRepository";
+import { mergeRenamedActivity } from "./mergeRenamedActivity";
 
 export class MemoryStatsRepository implements StatsRepository {
     private readonly snapshots = new Map<string, FileSnapshot>();
@@ -43,6 +44,8 @@ export class MemoryStatsRepository implements StatsRepository {
     }
 
     async renameFile(oldPath: string, newPath: string): Promise<void> {
+        if (oldPath === newPath) return;
+        
         const snapshot = this.snapshots.get(oldPath);
 
         if (snapshot) {
@@ -69,17 +72,11 @@ export class MemoryStatsRepository implements StatsRepository {
                 )
             );
 
-            const renameActivity = {
-                ...activity,
-                filePath: newPath
-            };
+            const targetKey = this.createActivityKey(activity.date, newPath);
 
             this.activities.set(
-                this.createActivityKey(
-                    renameActivity.date,
-                    newPath
-                ),
-                renameActivity
+                targetKey,
+                mergeRenamedActivity(activity, newPath, this.activities.get(targetKey))
             );
         }
     }

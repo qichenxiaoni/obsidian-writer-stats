@@ -1,17 +1,13 @@
 import type { DailyFileActivity } from "../domain/DailyFileActivity";
-
 import type { FileSnapshot } from "../domain/FileSnapshot";
-
 import {
     createEmptyPluginData,
     type PluginData
 } from "../domain/PluginData";
-
 import type { PluginDataStore } from "./PluginDataStore";
-
 import type { StatsRepository } from "./StatsRepository";
-
 import { PluginDataMutationQueue } from "./PluginDataMutationQueue";
+import { mergeRenamedActivity } from "./mergeRenamedActivity";
 
 export class JsonStatsRepository
     implements StatsRepository {
@@ -84,9 +80,10 @@ export class JsonStatsRepository
         oldPath: string,
         newPath: string
     ): Promise<void> {
+        if (oldPath === newPath) return;
+
         await this.mutations.run(data => {
-            const snapshot =
-                data.fileSnapshots[oldPath];
+            const snapshot = data.fileSnapshots[oldPath];
 
             if (snapshot) {
                 delete data.fileSnapshots[oldPath];
@@ -106,17 +103,13 @@ export class JsonStatsRepository
 
                 delete data.dailyActivities[key];
 
-                const renamedActivity = {
-                    ...activity,
-                    filePath: newPath
-                };
+                const targetKey = this.createActivityKey(activity.date, newPath);
 
-                data.dailyActivities[
-                    this.createActivityKey(
-                        renamedActivity.date,
-                        newPath
-                    )
-                ] = renamedActivity;
+                data.dailyActivities[targetKey] = mergeRenamedActivity(
+                    activity,
+                    newPath,
+                    data.dailyActivities[targetKey]
+                );
             }
         })
     }
