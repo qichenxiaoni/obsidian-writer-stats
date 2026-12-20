@@ -6,7 +6,7 @@ import {
     buildYearHeatmapLayout
 } from "../core/YearHeatmapLayout";
 
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 
 /**
  * 公共年度热力图组件。
@@ -128,7 +128,7 @@ export function renderYearHeatmapSection(
         cell.title = [
             day.date,
             `新增：${formatSigned(day.added)}`,
-            `删除：${day.deleted}`,
+            `删除：${formatDeleted(day.deleted)}`,
             `净增长: ${formatSigned(day.net)}`
         ].join("\n");
 

@@ -1,6 +1,6 @@
 import type { DailyOverview } from "../domain/DailyOverview";
 import type { GoalProgress } from "../domain/GoalProgress";
-import { formatDate, formatSigned } from "./StatsPresentation";
+import { formatDate, formatDeleted, formatSigned } from "./StatsPresentation";
 
 // 渲染统计弹窗的日期、今日摘要和目标进度；不负责数据查询
 
@@ -21,7 +21,7 @@ export function renderStatisticsModalOverviewSection(
     });
 
     renderMetric(grid, "新增", `+${summary.added.total}`);
-    renderMetric(grid, "删除", summary.deleted.total > 0 ? `-${summary.deleted.total}` : "0");
+    renderMetric(grid, "删除", formatDeleted(summary.deleted.total));
     renderMetric(grid, "净增长", formatSigned(summary.net.total));
     renderMetric(grid, "活跃文件", String(summary.activeFiles));
 

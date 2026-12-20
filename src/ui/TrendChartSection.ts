@@ -1,6 +1,7 @@
 import { setTooltip } from "obsidian";
 import type { DailyHistorySummary } from "../domain/DailyHistorySummary";
 import {
+    formatDeleted,
     formatSigned,
     getTrendBarHeight
 } from "./StatsPresentation";
@@ -105,7 +106,7 @@ export function renderTrendChartSection(
                 [
                     day.date,
                     `新增：${formatSigned(day.added)}`,
-                    `删除：${day.deleted}`,
+                    `删除：${formatDeleted(day.deleted)}`,
                     `净增长：${formatSigned(day.net)}`
                 ].join("\n")
             );
@@ -115,7 +116,7 @@ export function renderTrendChartSection(
                 [
                     day.date,
                     `新增：${day.added}`,
-                    `删除：${day.deleted}`,
+                    `删除：${formatDeleted(day.deleted)}`,
                     `净增长：${day.net}`
                 ].join("\n")
             );
@@ -126,7 +127,7 @@ export function renderTrendChartSection(
                 [
                     day.date,
                     `新增：${formatSigned(day.added)}`,
-                    `删除：${day.deleted}`,
+                    `删除：${formatDeleted(day.deleted)}`,
                     `净增长：${formatSigned(day.net)}`
                 ].join("\n")
             );

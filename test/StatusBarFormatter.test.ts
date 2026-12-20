@@ -124,7 +124,7 @@ describe(
 
                 expect(tooltip)
                     .toContain(
-                        "删除：24"
+                        "删除：-24"
                     );
 
                 expect(tooltip)
@@ -167,6 +167,7 @@ describe(
             expect(formatStatusBarText(summary)).toBe("今日 +0 · 净增 -4");
             expect(formatStatusBarTooltip(summary)).toContain("净增：-4");
             expect(formatGoalStatusBarTooltip(overview)).toContain("今日净增：-4");
+            expect(formatGoalStatusBarTooltip(overview)).toContain("今日删除：-4");
         });
 
         test(

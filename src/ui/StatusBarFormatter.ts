@@ -1,6 +1,6 @@
 import type { DailySummary } from "../domain/DailySummary";
 import type { DailyOverview } from "../domain/DailyOverview";
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 
 export function formatStatusBarText(
     summary: DailySummary
@@ -16,7 +16,7 @@ export function formatStatusBarTooltip(
 ): string {
     return [
         `新增：${summary.added.total}`,
-        `删除：${summary.deleted.total}`,
+        `删除：${formatDeleted(summary.deleted.total)}`,
         `净增：${formatSigned(summary.net.total)}`,
         `活跃文件：${summary.activeFiles}`
     ].join("\n");
@@ -49,7 +49,7 @@ export function formatGoalStatusBarTooltip(
 
   return [
     `今日新增：${summary.added.total}`,
-    `今日删除：${summary.deleted.total}`,
+    `今日删除：${formatDeleted(summary.deleted.total)}`,
     `今日净增：${net}`,
     `活跃文件：${summary.activeFiles}`,
     "",

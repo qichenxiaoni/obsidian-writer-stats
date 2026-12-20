@@ -1,6 +1,6 @@
 import type { DailyHistoryService } from "../core/DailyHistoryService";
 import type { DailyHistorySummary } from "../domain/DailyHistorySummary";
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 import { renderOverviewMetric } from "./OverviewMetric";
 import { renderTrendChartSection } from "./TrendChartSection";
 
@@ -30,7 +30,7 @@ function renderHistoryContent(
     });
 
     renderOverviewMetric(grid, "新增", formatSigned(summary.added));
-    renderOverviewMetric(grid, "删除", formatSigned(summary.deleted));
+    renderOverviewMetric(grid, "删除", formatDeleted(summary.deleted));
     renderOverviewMetric(grid, "净增长", formatSigned(summary.net));
     renderOverviewMetric(grid, "活跃天数", `${summary.activeDays} / ${summary.totalDays}`);
     renderOverviewMetric(grid, "连续写作", `${summary.writingStreak} 天`);

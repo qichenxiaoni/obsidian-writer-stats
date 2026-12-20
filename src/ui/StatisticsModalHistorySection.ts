@@ -1,6 +1,6 @@
 import type { DailyHistoryService } from "../core/DailyHistoryService";
 import type { DailyHistorySummary } from "../domain/DailyHistorySummary";
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 import { renderTrendChartSection } from "./TrendChartSection";
 import { renderYearHeatmapSection } from "./YearHeatmapSection";
 
@@ -187,7 +187,7 @@ function renderHistorySummary(
     createHistoryMetric(
         grid,
         "删除",
-        String(summary.deleted)
+        formatDeleted(summary.deleted)
     );
 
     createHistoryMetric(

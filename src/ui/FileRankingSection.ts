@@ -5,7 +5,7 @@ import {
     type FileRankingSort,
     type FileRankingSummary
 } from "../core/FileRankingService";
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 
 const OPTIONS: ReadonlyArray<{ sort: FileRankingSort; label: string }> = [
     { sort: "added", label: "按新增" },
@@ -227,7 +227,7 @@ export function renderFileRankingSection(
             });
 
             values.createSpan({ text: `新增 ${formatSigned(entry.added)}` });
-            values.createSpan({ text: `删除 ${entry.deleted}` });
+            values.createSpan({ text: `删除 ${formatDeleted(entry.deleted)}` });
             values.createSpan({ text: `净增 ${formatSigned(entry.net)}` });
 
             const track = row.createDiv({
@@ -246,7 +246,11 @@ export function renderFileRankingSection(
                 bar.addClass("is-negative");
             }
 
-            track.title = `排序值: ${formatSigned(entry[sort])}`;
+            const sortValue = sort === "deleted"
+                ? formatDeleted(entry.deleted)
+                : formatSigned(entry[sort]);
+
+            track.title = `排序值: ${sortValue}`;
         }
     };
 

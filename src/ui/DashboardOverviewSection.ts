@@ -1,5 +1,5 @@
 import type { DailyOverview } from "../domain/DailyOverview";
-import { formatDate, formatSigned } from "./StatsPresentation";
+import { formatDate, formatDeleted, formatSigned } from "./StatsPresentation";
 
 /**
  * Dashboard 顶部的标题、今日指标和目标进度。
@@ -56,9 +56,7 @@ export function renderDashboardOverview (
     renderMetricCard(
         metricGrid,
         "删除",
-        overview.summary.deleted.total > 0
-            ? `-${overview.summary.deleted.total}`
-            : "0",
+        formatDeleted(overview.summary.deleted.total),
         "今天删除的内容"
     );
 

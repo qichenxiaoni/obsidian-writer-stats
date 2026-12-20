@@ -6,7 +6,7 @@ import type {
     FileWritingDetailService
 } from "../core/FileWritingDetailService";
 
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 
 /**
  * 单文件指定日期范围的历史统计弹窗。
@@ -151,7 +151,7 @@ export class FileWritingDetailModal extends Modal {
 
         const metricData = [
             ["新增", formatSigned(detail.added)],
-            ["删除", String(detail.deleted)],
+            ["删除", formatDeleted(detail.deleted)],
             ["净增长", formatSigned(detail.net)],
             [
                 "活跃天数",
@@ -220,7 +220,7 @@ export class FileWritingDetailModal extends Modal {
             column.title =
                 `${day.date}\n` +
                 `新增：${formatSigned(day.added)}\n` +
-                `删除：${day.deleted}\n` +
+                `删除：${formatDeleted(day.deleted)}\n` +
                 `净增长：${formatSigned(day.net)}`;
 
             const bar = column.createDiv({
@@ -325,7 +325,7 @@ export class FileWritingDetailModal extends Modal {
             });
 
             tr.createEl("td",{
-                text: String(day.deleted)
+                text: formatDeleted(day.deleted)
             });
 
             tr.createEl("td",{

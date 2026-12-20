@@ -81,6 +81,8 @@ describe("StatisticsModalHistorySection", () => {
 
         expect(root.findByText("+20")).toBeDefined();
 
+        expect(root.findByText("-4")).toBeDefined();
+
         expect(root.findByText("+16")).toBeDefined();
 
         expect(root.findByText("2 / 7")).toBeDefined();

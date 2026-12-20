@@ -3,7 +3,7 @@ import type { DailyHistoryService } from "../core/DailyHistoryService";
 import { MonthlyStatsService,shiftMonth,type MonthlyWritingSummary } from "../core/MonthlyStatsService";
 import type { MonthlyCsvExportService } from "../core/MonthlyCsvExportService";
 import { saveMonthlyCsvToVault } from "./CsvVaultExporter";
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 import { renderTrendChartSection } from "./TrendChartSection";
 import { renderOverviewMetric } from "./OverviewMetric";
 
@@ -39,7 +39,7 @@ function renderMonthlySummary(
     });
 
     renderOverviewMetric(grid,"新增", formatSigned(summary.added));
-    renderOverviewMetric(grid,"删除",String(summary.deleted));
+    renderOverviewMetric(grid,"删除",formatDeleted(summary.deleted));
     renderOverviewMetric(grid,"净增长",formatSigned(summary.net));
     renderOverviewMetric(
         grid,

@@ -9,7 +9,7 @@ import type {
     FileRankingSummary
 } from "../core/FileRankingService";
 
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 
 const SORT_OPTIONS: ReadonlyArray<{
     key: FileRankingSort;
@@ -148,7 +148,7 @@ export function renderFolderStatsSection(
 
     const items = [
         ["新增", formatSigned(summary.added)],
-        ["删除", formatSigned(summary.deleted)],
+        ["删除", formatDeleted(summary.deleted)],
         ["净增长", formatSigned(summary.net)],
         ["活跃文件", formatSigned(summary.fileCount)]
     ];
@@ -228,7 +228,7 @@ export function renderFolderStatsSection(
                 "writer-stats-dashboard__folders-values",
             text:
                 `新增 ${formatSigned(folder.added)} ` +
-                `删除 ${folder.deleted} ` +
+                `删除 ${formatDeleted(folder.deleted)} ` +
                 `净增长 ${formatSigned(folder.net)}`
         });
 

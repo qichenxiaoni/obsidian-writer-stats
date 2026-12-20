@@ -292,6 +292,6 @@ Writer Stats 是一款面向 Obsidian 用户的本地写作统计与写作行为
 
 ## License
 
-ISC License. See [LICENSE](LICENSE) for details.
+BSD Zero Clause License (0BSD). See [LICENSE](LICENSE) for details.
 
 This project originated from the Obsidian Sample Plugin. The original copyright notice from Dynalist Inc. is retained in the LICENSE file.

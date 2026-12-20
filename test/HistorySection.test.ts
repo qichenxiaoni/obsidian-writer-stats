@@ -55,6 +55,8 @@ describe("HistorySection 7/30 天历史模块", () => {
             }
         );
 
+        expect(root.findByText("-2")).toBeDefined();
+
         // 确认选择容器使用与 CSS 一致的类名
         expect(
             root.findByClass(

@@ -1,7 +1,7 @@
 {
 	"id": "writer-stats",
 	"name": "Writer Stats",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.13.0",
 	"description": "Track daily writing activity, goals, trends, heatmaps, and editing time. Export statistics and back up your data.",
 	"author": "QC",

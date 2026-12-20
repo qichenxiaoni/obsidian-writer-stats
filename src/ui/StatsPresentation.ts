@@ -9,6 +9,10 @@ export function formatSigned(value: number): string {
         : String(value);
 }
 
+export function formatDeleted(value: number): string {
+    return String(-Math.abs(value));
+}
+
 // YYYY-MM-DD -> YYYY年M月D日
 
 export function formatDate(date: string): string {

@@ -35,7 +35,7 @@ describe("发布元数据", () => {
         expect(lock.name).toBe(pkg.name);
         expect(lock.packages[""].name).toBe(pkg.name);
         expect(pkg.author).toBe(manifest.author);
-        expect(pkg.license).toBe("ISC");
+        expect(pkg.license).toBe("0BSD");
         expect(lock.packages[""].license).toBe(pkg.license);
     });
 })

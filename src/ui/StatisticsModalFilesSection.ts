@@ -1,5 +1,5 @@
 import type { DailyFileActivity } from "../domain/DailyFileActivity";
-import { formatSigned } from "./StatsPresentation";
+import { formatDeleted, formatSigned } from "./StatsPresentation";
 
 export interface StatisticsModalFilesOptions {
     hasActiveFile: boolean;
@@ -116,7 +116,7 @@ function renderActivityRow(
     createSmallStat(
         stats,
         "删除",
-        activity.deleted.total > 0 ? `-${activity.deleted.total}` : "0"
+        formatDeleted(activity.deleted.total)
     );
     createSmallStat(stats,"净增长",formatSigned(activity.net.total));
 }

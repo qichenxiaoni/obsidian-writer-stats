@@ -1,4 +1,5 @@
 import {
+    formatDeleted,
     formatSigned,
     formatDate,
     formatTrendDate,
@@ -7,6 +8,12 @@ import {
 } from "../src/ui/StatsPresentation";
 
 describe("StatsPresentation", () => {
+    test("删除量只显示一个负号，零不带符号", () => {
+        expect(formatDeleted(24)).toBe("-24");
+        expect(formatDeleted(0)).toBe("0");
+        expect(formatDeleted(-24)).toBe("-24");
+    });
+
     test("正数加正号，零与负数保持原样", () => {
         expect(formatSigned(12)).toBe("+12");
         expect(formatSigned(0)).toBe("0");
