@@ -125,7 +125,7 @@ export function renderYearHeatmapSection(
 
         const day = cellData.day;
 
-        cell.title = [
+        const label = [
             day.date,
             `新增：${formatSigned(day.added)}`,
             `删除：${formatDeleted(day.deleted)}`,
@@ -134,7 +134,7 @@ export function renderYearHeatmapSection(
 
         cell.setAttribute(
             "aria-label",
-            cell.title.replace(/\n/g, ". ")
+            label
         );
     }
 
