@@ -1,7 +1,7 @@
 {
-    "name": "obsidian-word-count",
+    "name": "obsidian-writer-stats",
     "version": "1.0.0",
-    "description": "A writing statisics and word count plugin for obsidian.",
+    "description": "A local writing statistics plugin for Obsidian.",
     "main": "main.js",
     "scripts": {
         "dev": "node esbuild.config.mjs",
@@ -14,10 +14,10 @@
         "obsidian",
         "word-count",
         "writing",
-        "statisics"
+        "statistics"
     ],
-    "author": "",
-    "license": "MIT",
+    "author": "QC",
+    "license": "ISC",
     "devDependencies": {
         "@types/jest": "^30.0.0",
         "@types/node": "^22.0.0",

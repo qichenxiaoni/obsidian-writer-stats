@@ -1,9 +1,9 @@
 {
-	"id": "word-count-plugin",
-	"name": "Word Count",
+	"id": "writer-stats",
+	"name": "Writer Stats",
 	"version": "1.0.0",
 	"minAppVersion": "1.13.0",
-	"description": "自动跟踪每日写作字数，支持中英文和标点符号统计，提供热力图可视化展示。",
+	"description": "Track daily writing activity, goals, trends, heatmaps, and editing time. Export statistics and back up your data.",
 	"author": "QC",
-	"isDesktopOnly": false
+	"isDesktopOnly": true
 }

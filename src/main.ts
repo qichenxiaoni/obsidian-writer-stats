@@ -23,7 +23,7 @@ import { MonthlyCsvExportService } from "./core/MonthlyCsvExportService";
 import { WRITER_STATS_VIEW_TYPE, WriterStatsView } from "./ui/WriterStatsView";
 import { WritingTimeAnalysisService } from "./core/WritingTimeAnalysisService";
 
-export default class WordCountPlugin extends Plugin {
+export default class WriterStatsPlugin extends Plugin {
     private backupVaultService!: BackupVaultService;
     private activityTracker!: ActivityTracker;
     private editorEvents!: EditorEventController;
@@ -41,7 +41,7 @@ export default class WordCountPlugin extends Plugin {
     private writingTimeAnalysisService!: WritingTimeAnalysisService;
 
     async onload(): Promise<void> {
-        console.log("Word Count Plugin v1 loaded");
+        console.log("[Writer Stats] loaded");
 
         const dataStore = new BackupGuardedDataStore(
             new ObsidianPluginDataStore(this)
@@ -275,6 +275,6 @@ export default class WordCountPlugin extends Plugin {
 
         this.statusBar?.stop();
 
-        console.log("Word Count Plugin v1 unloaded");
+        console.log("[Writer Stats] unloaded");
     }
 }

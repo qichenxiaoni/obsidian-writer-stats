@@ -1,5 +1,5 @@
 import type { App, PluginManifest } from "obsidian";
-import WordCountPlugin from "../src/main";
+import WriterStatsPlugin from "../src/main";
 import { EditorEventController } from "../src/events/EditorEventController";
 import { VaultEventController } from "../src/events/VaultEventController";
 import { StatusBarController } from "../src/ui/StatusBarController";
@@ -29,7 +29,7 @@ describe("正式发布命令注册", () => {
             .mockImplementation(() => { });
         jest.spyOn(console, "log").mockImplementation(() => { });
 
-        const plugin = new WordCountPlugin(
+        const plugin = new WriterStatsPlugin(
             {} as App,
             {} as PluginManifest
         );
